@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Apex Scholars Academy — Multi-Department JAMB CBT Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="./config.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        emerald: { 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+        .timer-pulse { animation: pulse-red 1s infinite; }
+        .calc-btn-sci { padding: 0.45rem 0; border-radius: 0.5rem; background: #1e293b; color: #cbd5e1; font-size: 0.72rem; font-weight: 600; }
+        .calc-btn-sci:hover { background: #334155; }
+        .calc-btn-num { padding: 0.65rem 0; border-radius: 0.5rem; background: #0f172a; color: #fff; font-weight: 700; font-size: 0.95rem; }
+        .calc-btn-num:hover { background: #1e293b; }
+        .calc-btn-op { padding: 0.65rem 0; border-radius: 0.5rem; background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: 700; font-size: 1rem; }
+        .calc-btn-op:hover { background: rgba(245,158,11,0.3); }
+        #calculator-modal { touch-action: none; }
+        .pb-safe { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- ============================================================
+         GLOBAL HEADER
+    ============================================================= -->
+    <header id="global-header" class="bg-navy-900 text-white shadow-lg border-b border-navy-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.switchTab('arena')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-md border border-emerald-400/30 shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-lg leading-tight tracking-tight">Apex Scholars Academy</h1>
+                    <p class="text-[10px] sm:text-xs text-gold-400 font-semibold tracking-wide uppercase">UTME CBT Portal • 1998–2026</p>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center space-x-2">
+                <button id="header-unlock-btn" onclick="app.openActivationModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition shadow">
+                    <i class="fa-solid fa-lock"></i>
+                    <span class="hidden sm:inline">Unlock (₦1,000)</span>
+                </button>
+                <button onclick="app.openInstallModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="hidden md:inline">Install App</span>
+                </button>
+                <button onclick="app.toggleCalculator()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition" title="Scientific Calculator">
+                    <i class="fa-solid fa-calculator text-gold-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:block bg-navy-950/60 border-t border-navy-800">
+            <div class="max-w-7xl mx-auto px-6 flex items-center gap-1">
+                <button onclick="app.switchTab('arena')" data-nav="arena" class="nav-tab px-4 py-3 text-sm font-bold border-b-2 border-emerald-500 text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-laptop-code text-emerald-400"></i> CBT Arena
+                </button>
+                <button onclick="app.switchTab('archive')" data-nav="archive" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-clock-rotate-left text-gold-400"></i> Past Questions (1998–2026)
+                </button>
+                <button onclick="app.switchTab('syllabus')" data-nav="syllabus" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-sky-400"></i> JAMB Syllabus
+                </button>
+                <button onclick="app.switchTab('analytics')" data-nav="analytics" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-chart-line text-emerald-400"></i> Analytics & History
+                </button>
+                <button onclick="app.switchTab('tutor')" data-nav="tutor" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-shield-halved text-purple-400"></i> Tutor Admin
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ============================================================
+         MAIN PORTAL CONTAINER
+    ============================================================= -->
+    <main id="portal-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-safe md:pb-8">
+
+        <!-- TAB 1: CBT PRACTICE / EXAM ARENA -->
+        <section id="tab-arena" class="tab-panel animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 rounded-2xl p-5 sm:p-8 text-white shadow-xl mb-6 relative overflow-hidden border border-slate-800">
+                <div class="absolute right-0 top-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-check-double"></i> 3 Free Offline Years (2024–2026) • 180 Questions Format
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                            Master Your JAMB / UTME Exam
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                            Choose your department (<strong>Science, Arts, or Commercial</strong>). Every exam strictly follows the official JAMB structure: <strong>60 Use of English + 40 × 3 Departmental Subjects (180 Questions)</strong>.
+                        </p>
+                    </div>
+                    <button onclick="app.openAIModal()" class="shrink-0 px-5 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>AI Question Generator</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Department, Year & Subject Selection -->
+                <div class="lg:col-span-2 space-y-5">
+                    <!-- Step 1: Department -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">1</span>
+                            Select Your Department
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2.5" id="department-selector">
+                            <button onclick="app.setDepartment('science')" data-dept="science" class="dept-btn p-3 rounded-xl border-2 border-navy-900 bg-navy-900 text-white text-xs sm:text-sm font-bold text-center transition">
+                                <i class="fa-solid fa-atom block text-lg mb-1 text-emerald-400"></i> Science
+                            </button>
+                            <button onclick="app.setDepartment('arts')" data-dept="arts" class="dept-btn p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold text-center hover:border-navy-900 transition">
+                                <i class="fa-solid fa-feather-pointed block text-lg mb-1 text-gold-500"></i> Arts
+                            </button>
+                            <button onclick="app.setDepartment('commercial')" data-dept="commercial" class="dept-btn p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold text-center hover:border-navy-900 transition">
+                                <i class="fa-solid fa-chart-pie block text-lg mb-1 text-sky-500"></i> Commercial
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Select Exam Year (1998–2026) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">2</span>
+                                Select Exam Year (1998–2026)
+                            </h3>
+                            <span id="arena-lock-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lock mr-1"></i> 2024–2026 Free
+                            </span>
+                        </div>
+                        <div id="arena-year-grid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+                    </div>
+
+                    <!-- Step 3: Subject Combination -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">3</span>
+                                Subject Combination (English + 3 Subjects)
+                            </h3>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">180Q Target</span>
+                        </div>
+                        <div id="subject-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Exam Config Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 h-fit sticky top-28">
+                    <h3 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2 mb-4">
+                        <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">4</span>
+                        Exam Configuration
+                    </h3>
+
+                    <!-- Mode -->
+                    <div class="mb-5">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Mode</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="app.setMode('exam')" id="mode-btn-exam" class="p-3 rounded-xl border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold text-left transition">
+                                <i class="fa-solid fa-stopwatch block text-base mb-1 text-gold-400"></i>
+                                Exam Mode
+                                <span class="block text-[10px] font-normal text-slate-300 mt-0.5">Timed • Score at end</span>
+                            </button>
+                            <button type="button" onclick="app.setMode('practice')" id="mode-btn-practice" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs font-bold text-left hover:border-emerald-500 transition">
+                                <i class="fa-solid fa-lightbulb block text-base mb-1 text-emerald-600"></i>
+                                Practice Mode
+                                <span class="block text-[10px] font-normal text-slate-500 mt-0.5">Instant solutions</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Time Limit -->
+                    <div class="mb-5">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Duration</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="app.setTimeLimit(30)" id="time-btn-30" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">30m</button>
+                            <button type="button" onclick="app.setTimeLimit(60)" id="time-btn-60" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">60m</button>
+                            <button type="button" onclick="app.setTimeLimit(90)" id="time-btn-90" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">90m</button>
+                            <button type="button" onclick="app.setTimeLimit(120)" id="time-btn-120" class="time-btn py-2 rounded-lg border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold">120m</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 mb-5 border border-slate-200 text-xs space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-500">Department:</span><span id="summary-dept" class="font-bold text-navy-900 capitalize">Science</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Exam Year:</span><span id="summary-year" class="font-bold text-emerald-700">2026 (Free)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Selected Subjects:</span><span id="summary-subjects-count" class="font-bold text-navy-900">4 / 4</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">UTME Format:</span><span class="font-bold text-navy-900">60 Eng + 40×3 = 180Q</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Questions Loaded:</span><span id="summary-questions-count" class="font-bold text-navy-900">0</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Timer:</span><span id="summary-duration" class="font-bold text-navy-900">120 Minutes</span></div>
+                    </div>
+
+                    <div id="setup-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Please select at least one subject.
+                    </div>
+
+                    <button onclick="app.startExam()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <span>Start CBT Session</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PAST QUESTIONS ARCHIVE (1998–2026) -->
+        <section id="tab-archive" class="tab-panel hidden animate-fade-in space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-gold-500"></i> Past Questions Archive (1998–2026)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Years <strong>2024, 2025, and 2026</strong> are free offline. Unlock <strong>1998–2023</strong> for ₦1,000 with your device-locked activation key.
+                        </p>
+                    </div>
+                    <button onclick="app.openAIModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Questions
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Subject</label>
+                        <select id="archive-subject" onchange="app.renderArchive()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-navy-900 outline-none">
+                            <option value="all">All Subjects</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Exam Year (1998–2026)</label>
+                        <select id="archive-year" onchange="app.handleArchiveYearChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-navy-900 outline-none">
+                            <option value="all">All Accessible Years</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Search Topic / Keyword</label>
+                        <input id="archive-search" oninput="app.renderArchive()" type="text" placeholder="e.g. resonance, concord, photosynthesis..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-navy-900">
+                    </div>
+                </div>
+            </div>
+
+            <div id="archive-list" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 3: JAMB SYLLABUS & TOPIC CHECKLIST TRACKER -->
+        <section id="tab-syllabus" class="tab-panel hidden animate-fade-in space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-sky-600"></i> Official JAMB Syllabus Tracker
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Full Science, English & Maths Compendium + Arts & Commercial syllabus topics.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 shrink-0">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-emerald-700">Overall Mastery</div>
+                        <div id="syllabus-progress-text" class="text-lg font-extrabold text-emerald-900">0%</div>
+                    </div>
+                    <div class="w-24 h-2.5 bg-emerald-200 rounded-full overflow-hidden">
+                        <div id="syllabus-progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Pills -->
+            <div id="syllabus-subject-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- English 60Q Breakdown Card (Visible when English selected) -->
+            <div id="english-structure-card" class="hidden bg-navy-900 text-white rounded-2xl p-5 shadow-md border border-slate-800">
+                <h3 class="text-sm font-bold text-gold-400 uppercase tracking-wider mb-3">
+                    <i class="fa-solid fa-list-check mr-1.5"></i> Official Use of English Exam Structure (60 Questions Total)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="bg-navy-800 rounded-xl p-3.5 border border-slate-700">
+                        <div class="font-bold text-emerald-400 mb-1.5">Section A: Comprehension (25Q)</div>
+                        <ul class="space-y-1 text-slate-300">
+                            <li>• 1 Comprehension Passage: <strong>5Q</strong></li>
+                            <li>• 1 Cloze Passage: <strong>10Q</strong></li>
+                            <li>• 1 Approved Reading Text: <strong>10Q</strong></li>
+                        </ul>
+                    </div>
+                    <div class="bg-navy-800 rounded-xl p-3.5 border border-slate-700">
+                        <div class="font-bold text-sky-400 mb-1.5">Section B: Lexis & Structure (25Q)</div>
+                        <ul class="space-y-1 text-slate-300">
+                            <li>• Sentence Interpretation: <strong>5Q</strong></li>
+                            <li>• Antonyms: <strong>5Q</strong></li>
+                            <li>• Synonyms: <strong>5Q</strong></li>
+                            <li>• Basic Grammar: <strong>10Q</strong></li>
+                        </ul>
+                    </div>
+                    <div class="bg-navy-800 rounded-xl p-3.5 border border-slate-700">
+                        <div class="font-bold text-gold-400 mb-1.5">Section C: Oral Forms (10Q)</div>
+                        <ul class="space-y-1 text-slate-300">
+                            <li>• Vowels: <strong>2Q</strong> • Consonants: <strong>2Q</strong></li>
+                            <li>• Rhymes: <strong>2Q</strong> • Word Stress: <strong>2Q</strong></li>
+                            <li>• Emphatic Stress: <strong>2Q</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topics Grid -->
+            <div id="syllabus-topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- TAB 4: PERFORMANCE ANALYTICS & HISTORY -->
+        <section id="tab-analytics" class="tab-panel hidden animate-fade-in space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase mb-1">Tests Taken</div>
+                    <div id="stat-tests-taken" class="text-3xl font-extrabold text-navy-900">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase mb-1">Avg UTME Score</div>
+                    <div id="stat-avg-score" class="text-3xl font-extrabold text-emerald-600">0<span class="text-sm text-slate-400">/400</span></div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase mb-1">Best Score</div>
+                    <div id="stat-best-score" class="text-3xl font-extrabold text-gold-500">0<span class="text-sm text-slate-400">/400</span></div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase mb-1">Questions Solved</div>
+                    <div id="stat-total-solved" class="text-3xl font-extrabold text-sky-600">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-navy-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-emerald-600"></i> Subject Mastery Breakdown
+                </h3>
+                <div id="analytics-subject-bars" class="space-y-4"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-history text-navy-900"></i> Recent Attempt History
+                    </h3>
+                    <button onclick="app.clearHistory()" class="text-xs font-semibold text-red-600 hover:underline">Clear History</button>
+                </div>
+                <div id="analytics-history-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 5: TUTOR ADMIN (DEVICE-LOCKED KEY GENERATOR & SETTINGS) -->
+        <section id="tab-tutor" class="tab-panel hidden animate-fade-in space-y-6">
+            <!-- Device-Locked Key Generator Card -->
+            <div class="bg-gradient-to-br from-navy-900 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-400 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                            <i class="fa-solid fa-key"></i> 1 Key Per Phone Security
+                        </span>
+                        <h2 class="text-xl font-extrabold">Device-Locked Key Generator</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Paste a student's Device ID after they transfer ₦1,000 to generate their unique unlock key.</p>
+                    </div>
+                    <button onclick="app.quickUnlockThisDevice()" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-unlock"></i> Quick Unlock This Device
+                    </button>
+                </div>
+
+                <div class="bg-navy-950/60 border border-slate-700 rounded-xl p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="text-slate-400">Your Tutor Device ID:</span>
+                        <span id="tutor-own-device-id" class="font-mono font-bold text-emerald-400 ml-1.5 text-sm">ASA-XXXX-XX</span>
+                    </div>
+                    <span id="tutor-own-unlock-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[11px]">Locked</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Student's Device ID</label>
+                        <input id="admin-student-device-id" type="text" placeholder="e.g. ASA-7K2P-9M" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-white font-mono text-sm uppercase focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="app.generateKeyForStudent()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow transition">
+                            <i class="fa-solid fa-bolt mr-1"></i> Generate Key
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-generated-key-box" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[11px] font-bold text-emerald-300 uppercase">Unique Unlock Key Ready</div>
+                        <div id="admin-generated-key-value" class="font-mono text-xl sm:text-2xl font-extrabold text-white tracking-wider">KEY-XXXX-XXXX</div>
+                    </div>
+                    <button onclick="app.copyText(document.getElementById('admin-generated-key-value').textContent, 'Unlock Key copied! Send to student on WhatsApp.')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copy Key
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment & Secret Salt Settings -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-emerald-600"></i> Payment Details & Security Salt
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">These details appear in the ₦1,000 Activation Paywall Modal shown to students.</p>
+
+                <form onsubmit="app.saveAdminSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
+                        <input id="set-bank-name" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Account Number</label>
+                        <input id="set-account-number" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Account Name</label>
+                        <input id="set-account-name" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (with country code, e.g. 2347076975120)</label>
+                        <input id="set-whatsapp" type="text" placeholder="2347076975120" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Key Signature Secret Salt (Keep private!)</label>
+                        <input id="set-secret-salt" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50">
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-3">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Settings
+                        </button>
+                        <span id="settings-saved-msg" class="hidden text-xs font-bold text-emerald-600"><i class="fa-solid fa-check-circle"></i> Settings Updated!</span>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Custom Question -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-purple-600"></i> Add Custom Question
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Add your own Apex Scholars Academy questions. Saved offline to your browser.</p>
+                <form onsubmit="app.saveCustomQuestion(event)" class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="cq-subject" required class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                        <input id="cq-topic" required type="text" placeholder="Topic (e.g. Simple a.c. circuits)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input id="cq-year" required type="number" min="1998" max="2026" value="2026" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <textarea id="cq-question" required rows="2" placeholder="Enter question text..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="cq-opt-0" required type="text" placeholder="Option A" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input id="cq-opt-1" required type="text" placeholder="Option B" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input id="cq-opt-2" required type="text" placeholder="Option C" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input id="cq-opt-3" required type="text" placeholder="Option D" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="cq-answer" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="0">Correct: A</option><option value="1">Correct: B</option>
+                            <option value="2">Correct: C</option><option value="3">Correct: D</option>
+                        </select>
+                        <input id="cq-explanation" required type="text" placeholder="Explanation / solution..." class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow">
+                            <i class="fa-solid fa-plus mr-1"></i> Save Question
+                        </button>
+                        <span id="cq-saved-msg" class="hidden text-xs font-bold text-emerald-600"><i class="fa-solid fa-check-circle"></i> Saved!</span>
+                    </div>
+                </form>
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                    <h4 class="text-sm font-bold text-navy-900 mb-2">Saved Custom & AI Questions (<span id="custom-q-count">0</span>)</h4>
+                    <div id="custom-questions-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-navy-900 border-t border-slate-800 z-30 flex items-center justify-around py-2 px-1">
+        <button onclick="app.switchTab('arena')" data-mnav="arena" class="mnav-btn flex flex-col items-center text-[10px] font-bold text-emerald-400 px-2 py-1">
+            <i class="fa-solid fa-laptop-code text-base mb-0.5"></i> Arena
+        </button>
+        <button onclick="app.switchTab('archive')" data-mnav="archive" class="mnav-btn flex flex-col items-center text-[10px] font-medium text-slate-400 px-2 py-1">
+            <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i> Archive
+        </button>
+        <button onclick="app.switchTab('syllabus')" data-mnav="syllabus" class="mnav-btn flex flex-col items-center text-[10px] font-medium text-slate-400 px-2 py-1">
+            <i class="fa-solid fa-book-open text-base mb-0.5"></i> Syllabus
+        </button>
+        <button onclick="app.switchTab('analytics')" data-mnav="analytics" class="mnav-btn flex flex-col items-center text-[10px] font-medium text-slate-400 px-2 py-1">
+            <i class="fa-solid fa-chart-line text-base mb-0.5"></i> Stats
+        </button>
+        <button onclick="app.switchTab('tutor')" data-mnav="tutor" class="mnav-btn flex flex-col items-center text-[10px] font-medium text-slate-400 px-2 py-1">
+            <i class="fa-solid fa-shield-halved text-base mb-0.5"></i> Admin
+        </button>
+    </nav>
+
+    <!-- ============================================================
+         ACTIVE CBT EXAM INTERFACE
+    ============================================================= -->
+    <div id="screen-exam" class="hidden flex-1 flex flex-col bg-slate-100 min-h-screen">
+        <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 border-b border-navy-800">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center"><i class="fa-solid fa-graduation-cap text-white text-xs"></i></div>
+                    <div class="hidden sm:block">
+                        <div class="font-bold text-sm leading-tight">Apex Scholars</div>
+                        <div id="exam-mode-badge" class="text-[10px] text-gold-400 font-bold uppercase">Exam Mode</div>
+                    </div>
+                </div>
+
+                <!-- Timer -->
+                <div id="timer-container" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-navy-800 border border-slate-700 font-mono text-sm sm:text-lg font-bold tracking-wider">
+                    <i class="fa-regular fa-clock text-emerald-400"></i>
+                    <span id="timer-display">120:00</span>
+                    <button id="btn-pause" onclick="app.togglePause()" class="hidden ml-1 text-gold-400 hover:text-gold-300 text-xs" title="Pause/Resume"><i class="fa-solid fa-pause"></i></button>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="app.toggleMobilePalette()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-navy-800 border border-slate-700 text-slate-200 text-xs font-bold"><i class="fa-solid fa-grip"></i></button>
+                    <button onclick="app.toggleCalculator()" class="px-2.5 py-1.5 rounded-lg bg-navy-800 border border-slate-700 text-gold-400 text-xs font-bold"><i class="fa-solid fa-calculator"></i></button>
+                    <button onclick="app.openSubmitModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">Submit</button>
+                </div>
+            </div>
+
+            <div class="bg-navy-950/80 border-t border-slate-800">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2 no-scrollbar" id="exam-subject-tabs"></div>
+            </div>
+        </header>
+
+        <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <div class="lg:col-span-3 flex flex-col">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
+                    <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="q-number-badge" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-xs font-bold">Q 1 / 40</span>
+                            <span id="q-year-badge" class="px-2 py-1 rounded-lg bg-gold-500/15 text-gold-600 border border-gold-400/30 text-xs font-bold">2026</span>
+                            <span id="q-topic-badge" class="px-2 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-semibold">Topic</span>
+                        </div>
+                        <button id="btn-flag" onclick="app.toggleFlag()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">
+                            <i class="fa-regular fa-flag"></i> Flag
+                        </button>
+                    </div>
+
+                    <div class="p-4 sm:p-6 flex-1 flex flex-col">
+                        <div id="question-text" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-5"></div>
+                        <div id="options-container" class="space-y-2.5 mb-5"></div>
+                        <div id="practice-feedback" class="hidden rounded-xl p-4 border text-sm animate-fade-in"></div>
+                    </div>
+
+                    <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <button id="btn-prev" onclick="app.prevQuestion()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 disabled:opacity-40 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-chevron-left"></i> Prev
+                        </button>
+                        <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+                            <kbd class="px-1.5 py-0.5 rounded bg-slate-200">A-D</kbd> Select • <kbd class="px-1.5 py-0.5 rounded bg-slate-200">←/→</kbd> Nav • <kbd class="px-1.5 py-0.5 rounded bg-slate-200">F</kbd> Flag • <kbd class="px-1.5 py-0.5 rounded bg-slate-200">S</kbd> Submit
+                        </div>
+                        <button id="btn-next" onclick="app.nextQuestion()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            Next <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="hidden lg:block lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-32">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-sm text-navy-900">Question Palette</h4>
+                        <span id="palette-progress" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0/0</span>
+                    </div>
+                    <div id="question-palette" class="grid grid-cols-5 gap-2 mb-4 max-h-96 overflow-y-auto pr-1"></div>
+                    <div class="border-t border-slate-100 pt-3 grid grid-cols-2 gap-y-2 text-[11px] font-medium text-slate-600">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600"></span> Answered</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Unanswered</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span> Flagged</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-navy-900"></span> Current</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Mobile Palette Drawer -->
+    <div id="mobile-palette-drawer" class="hidden fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-end lg:hidden">
+        <div class="bg-white w-full rounded-t-3xl p-5 max-h-[75vh] overflow-y-auto animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-base text-navy-900">Jump to Question</h4>
+                <button onclick="app.toggleMobilePalette()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="mobile-question-palette" class="grid grid-cols-6 gap-2 mb-4"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         RESULTS & REVIEW SCREEN
+    ============================================================= -->
+    <section id="screen-results" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-20 animate-fade-in">
+        <div class="bg-navy-900 rounded-2xl p-6 text-white shadow-xl mb-6 border border-slate-800">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-trophy"></i> Exam Completed
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">Performance Summary</h2>
+                    <p id="result-message" class="text-slate-300 text-xs sm:text-sm max-w-xl"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-navy-800 border border-slate-700 rounded-2xl px-5 py-3 text-center">
+                        <div class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">UTME Scale</div>
+                        <div id="result-utme-score" class="text-3xl sm:text-4xl font-extrabold">0</div>
+                        <div id="result-raw-score" class="text-[11px] text-slate-400">0/0</div>
+                    </div>
+                    <div class="bg-navy-800 border border-slate-700 rounded-2xl px-5 py-3 text-center">
+                        <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Accuracy</div>
+                        <div id="result-accuracy" class="text-3xl sm:text-4xl font-extrabold">0%</div>
+                        <div id="result-time-taken" class="text-[11px] text-slate-400">00:00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-5 pt-5 border-t border-slate-800">
+                <button onclick="app.startExam()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Retake Test
+                </button>
+                <button onclick="app.exitToPortal('arena')" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-slate-700 border border-slate-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6">
+            <h3 class="text-base sm:text-lg font-bold text-navy-900 mb-4">Subject Breakdown</h3>
+            <div id="subject-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <h3 class="text-base sm:text-lg font-bold text-navy-900">Detailed Review</h3>
+                <div class="flex flex-wrap gap-1.5" id="review-filters">
+                    <button onclick="app.filterReview('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white">All</button>
+                    <button onclick="app.filterReview('incorrect')" data-filter="incorrect" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Incorrect</button>
+                    <button onclick="app.filterReview('correct')" data-filter="correct" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Correct</button>
+                    <button onclick="app.filterReview('flagged')" data-filter="flagged" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Flagged</button>
+                </div>
+            </div>
+            <div id="review-list" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         MODALS: ₦1,000 ACTIVATION, AI GENERATOR, INSTALL, SUBMIT, CALC
+    ============================================================= -->
+    <!-- ₦1,000 Device-Locked Activation Modal -->
+    <div id="activation-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <div class="text-[10px] font-bold text-gold-400 uppercase tracking-wider">One-Time Payment • ₦1,000</div>
+                    <h3 class="font-extrabold text-base">Unlock 1998–2023 Archive</h3>
+                </div>
+                <button onclick="app.closeActivationModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <!-- Bank Details Card -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-800 uppercase">Bank Transfer Details</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">₦1,000</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div id="pay-bank-name" class="text-xs font-bold text-slate-600">OPay</div>
+                            <div id="pay-account-number" class="text-xl font-mono font-extrabold text-navy-900 tracking-wider">7076975120</div>
+                            <div id="pay-account-name" class="text-xs font-bold text-slate-800">ABDULMAJEED YAKUB</div>
+                        </div>
+                        <button onclick="app.copyText(app.settings.accountNumber, 'Account number copied!')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow shrink-0">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Device ID Card -->
+                <div class="bg-slate-100 border border-slate-300 rounded-xl p-3.5 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-500 uppercase">Your Unique Device ID</div>
+                        <div id="modal-device-id" class="font-mono text-base font-extrabold text-navy-900">ASA-XXXX-XX</div>
+                    </div>
+                    <button onclick="app.copyText(app.deviceId, 'Device ID copied!')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy ID
+                    </button>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Transfer <strong>₦1,000</strong> to <strong>OPay <span class="font-mono">7076975120</span> (ABDULMAJEED YAKUB)</strong>, then send your payment receipt and <strong>Device ID</strong> via WhatsApp to receive your unique unlock key.
+                </p>
+
+                <a id="pay-whatsapp-link" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Send Receipt & Device ID on WhatsApp
+                </a>
+
+                <!-- Key Input -->
+                <div class="pt-3 border-t border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Enter Your Device-Locked Unlock Key</label>
+                    <div class="flex gap-2">
+                        <input id="activation-key-input" type="text" placeholder="KEY-XXXX-XXXX" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="app.attemptUnlock()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shrink-0">
+                            Unlock
+                        </button>
+                    </div>
+                    <div id="activation-error" class="hidden mt-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Question Generator Modal -->
+    <div id="ai-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i> Unlimited AI Question Generator
+                </h3>
+                <button onclick="app.closeAIModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600">Generate fresh, syllabus-aligned JAMB/UTME questions for any year (1998–2026) and department. Auto-saved offline!</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Subject</label>
+                        <select id="ai-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Year Style</label>
+                        <select id="ai-year" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Topic (optional)</label>
+                        <input id="ai-topic" type="text" placeholder="e.g. Simple a.c. circuits, Concord..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Count</label>
+                        <select id="ai-count" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="5">5 Qs</option>
+                            <option value="10" selected>10 Qs</option>
+                            <option value="20">20 Qs</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="ai-status" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+                <button id="ai-generate-btn" onclick="app.generateAIQuestions()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-bolt"></i> Generate & Save Questions
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install on Phone Guide Modal -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i> Install on Your Phone
+                </h3>
+                <button onclick="app.closeInstallModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-sm text-slate-700">
+                <div class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                    <div>Upload <code>apex-cbt-portal.html</code> free to <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong> to get a shareable link.</div>
+                </div>
+                <div class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                    <div>Open the link in <strong>Chrome</strong> (Android) or <strong>Safari</strong> (iPhone).</div>
+                </div>
+                <div class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-gold-500 text-navy-950 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                    <div>Tap Menu (⋮ or Share) → <strong>“Add to Home Screen”</strong>. It installs like a native app!</div>
+                </div>
+                <button onclick="app.closeInstallModal()" class="w-full py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm">Got It!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Submit Exam?</h3>
+                <button onclick="app.closeSubmitModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5">
+                <div class="grid grid-cols-3 gap-2 mb-5 text-center">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div id="modal-answered" class="text-xl font-extrabold text-emerald-700">0</div><div class="text-[10px] font-bold text-emerald-800">Answered</div></div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div id="modal-unanswered" class="text-xl font-extrabold text-slate-700">0</div><div class="text-[10px] font-bold text-slate-600">Skipped</div></div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div id="modal-flagged" class="text-xl font-extrabold text-amber-600">0</div><div class="text-[10px] font-bold text-amber-800">Flagged</div></div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="app.closeSubmitModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-sm">Cancel</button>
+                    <button onclick="app.submitExam()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Submit Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draggable Scientific Calculator -->
+    <div id="calculator-modal" class="hidden fixed bottom-20 right-4 z-50 w-72 bg-navy-900 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden select-none">
+        <div id="calc-header" class="bg-navy-950 px-4 py-2.5 flex items-center justify-between cursor-move border-b border-slate-800">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-200"><i class="fa-solid fa-calculator text-gold-400"></i> Scientific Calc</div>
+            <button onclick="app.toggleCalculator()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-3">
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 mb-3 text-right">
+                <div id="calc-expression" class="text-[11px] text-slate-400 font-mono h-4 truncate"></div>
+                <div id="calc-display" class="text-2xl font-bold text-emerald-400 font-mono truncate">0</div>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 mb-1.5">
+                <button onclick="calc.func('sin(')" class="calc-btn-sci">sin</button>
+                <button onclick="calc.func('cos(')" class="calc-btn-sci">cos</button>
+                <button onclick="calc.func('tan(')" class="calc-btn-sci">tan</button>
+                <button onclick="calc.func('sqrt(')" class="calc-btn-sci">√</button>
+                <button onclick="calc.append('^')" class="calc-btn-sci">xʸ</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 mb-2">
+                <button onclick="calc.func('log(')" class="calc-btn-sci">log</button>
+                <button onclick="calc.append('(')" class="calc-btn-sci">(</button>
+                <button onclick="calc.append(')')" class="calc-btn-sci">)</button>
+                <button onclick="calc.append('pi')" class="calc-btn-sci">π</button>
+                <button onclick="calc.backspace()" class="calc-btn-sci text-amber-400"><i class="fa-solid fa-delete-left"></i></button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="calc.clear()" class="py-2.5 rounded-lg bg-red-500/20 text-red-400 font-bold text-sm">AC</button>
+                <button onclick="calc.append('%')" class="calc-btn-op">%</button>
+                <button onclick="calc.append('/')" class="calc-btn-op">÷</button>
+                <button onclick="calc.append('*')" class="calc-btn-op">×</button>
+                <button onclick="calc.append('7')" class="calc-btn-num">7</button>
+                <button onclick="calc.append('8')" class="calc-btn-num">8</button>
+                <button onclick="calc.append('9')" class="calc-btn-num">9</button>
+                <button onclick="calc.append('-')" class="calc-btn-op">−</button>
+                <button onclick="calc.append('4')" class="calc-btn-num">4</button>
+                <button onclick="calc.append('5')" class="calc-btn-num">5</button>
+                <button onclick="calc.append('6')" class="calc-btn-num">6</button>
+                <button onclick="calc.append('+')" class="calc-btn-op">+</button>
+                <button onclick="calc.append('1')" class="calc-btn-num">1</button>
+                <button onclick="calc.append('2')" class="calc-btn-num">2</button>
+                <button onclick="calc.append('3')" class="calc-btn-num">3</button>
+                <button onclick="calc.evaluate()" class="row-span-2 rounded-lg bg-emerald-600 text-white font-bold text-lg">=</button>
+                <button onclick="calc.append('0')" class="col-span-2 calc-btn-num">0</button>
+                <button onclick="calc.append('.')" class="calc-btn-num">.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-navy-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border border-slate-700 flex items-center gap-2">
+        <i class="fa-solid fa-check-circle text-emerald-400"></i>
+        <span id="toast-msg">Copied!</span>
+    </div>
+
+    <script>
+        /* ----------------------------------------------------------
+         * 1. DEPARTMENTS, ALL OFFICIAL JAMB SUBJECTS & SYLLABUS
+         * ---------------------------------------------------------- */
+        const SUBJECT_META = {
+            // Compulsory (All Departments)
+            english: { id: 'english', name: 'Use of English', icon: 'fa-book-open', dept: ['science', 'arts', 'commercial'], targetQ: 60 },
+            // Science Department
+            physics: { id: 'physics', name: 'Physics', icon: 'fa-atom', dept: ['science'], targetQ: 40 },
+            chemistry: { id: 'chemistry', name: 'Chemistry', icon: 'fa-flask', dept: ['science'], targetQ: 40 },
+            biology: { id: 'biology', name: 'Biology', icon: 'fa-dna', dept: ['science'], targetQ: 40 },
+            mathematics: { id: 'mathematics', name: 'Mathematics', icon: 'fa-square-root-variable', dept: ['science', 'commercial'], targetQ: 40 },
+            agric: { id: 'agric', name: 'Agricultural Science', icon: 'fa-wheat-awn', dept: ['science'], targetQ: 40 },
+            computer: { id: 'computer', name: 'Computer Studies', icon: 'fa-laptop-code', dept: ['science', 'commercial'], targetQ: 40 },
+            geography: { id: 'geography', name: 'Geography', icon: 'fa-globe-africa', dept: ['science', 'commercial'], targetQ: 40 },
+            phe: { id: 'phe', name: 'Physical & Health Ed. (PHE)', icon: 'fa-heart-pulse', dept: ['science'], targetQ: 40 },
+            // Arts Department
+            literature: { id: 'literature', name: 'Literature in English', icon: 'fa-feather-pointed', dept: ['arts'], targetQ: 40 },
+            government: { id: 'government', name: 'Government', icon: 'fa-landmark', dept: ['arts', 'commercial'], targetQ: 40 },
+            crs: { id: 'crs', name: 'Christian Religious Studies (CRS)', icon: 'fa-cross', dept: ['arts'], targetQ: 40 },
+            irs: { id: 'irs', name: 'Islamic Religious Studies (IRS)', icon: 'fa-star-and-crescent', dept: ['arts'], targetQ: 40 },
+            history: { id: 'history', name: 'History', icon: 'fa-scroll', dept: ['arts'], targetQ: 40 },
+            visualart: { id: 'visualart', name: 'Visual Art', icon: 'fa-palette', dept: ['arts'], targetQ: 40 },
+            music: { id: 'music', name: 'Music', icon: 'fa-music', dept: ['arts'], targetQ: 40 },
+            yoruba: { id: 'yoruba', name: 'Yoruba', icon: 'fa-language', dept: ['arts'], targetQ: 40 },
+            hausa: { id: 'hausa', name: 'Hausa', icon: 'fa-language', dept: ['arts'], targetQ: 40 },
+            igbo: { id: 'igbo', name: 'Igbo', icon: 'fa-language', dept: ['arts'], targetQ: 40 },
+            french: { id: 'french', name: 'French', icon: 'fa-earth-europe', dept: ['arts'], targetQ: 40 },
+            arabic: { id: 'arabic', name: 'Arabic', icon: 'fa-mosque', dept: ['arts'], targetQ: 40 },
+            // Commercial / Social Sciences Department
+            economics: { id: 'economics', name: 'Economics', icon: 'fa-chart-line', dept: ['commercial'], targetQ: 40 },
+            commerce: { id: 'commerce', name: 'Commerce', icon: 'fa-store', dept: ['commercial'], targetQ: 40 },
+            accounting: { id: 'accounting', name: 'Financial Accounting', icon: 'fa-file-invoice-dollar', dept: ['commercial'], targetQ: 40 },
+            homeecon: { id: 'homeecon', name: 'Home Economics', icon: 'fa-utensils', dept: ['commercial'], targetQ: 40 }
+        };
+
+        const DEFAULT_COMBOS = {
+            science: ['english', 'physics', 'chemistry', 'mathematics'],
+            arts: ['english', 'literature', 'government', 'irs'],
+            commercial: ['english', 'economics', 'commerce', 'accounting']
+        };
+
+        const SYLLABUS_DATA = {
+            english: [
+                'Comprehension passages (5Q)', 'Cloze passage (10Q)', 'Approved reading text (10Q)',
+                'Sentence interpretation (5Q)', 'Antonyms (5Q)', 'Synonyms (5Q)', 'Basic grammar & concord (10Q)',
+                'Vowels (2Q)', 'Consonants (2Q)', 'Rhymes & homophones (2Q)', 'Word stress (2Q)', 'Emphatic stress (2Q)'
+            ],
+            biology: [
+                'Living organisms', 'Evolution among organisms', 'Adaptations of organisms',
+                'Internal structure of plants and mammals', 'Nutrition', 'Transport', 'Respiration',
+                'Excretion', 'Support and movement', 'Reproduction', 'Growth', 'Co-ordination and control',
+                'Distribution of organisms', 'Symbiotic interactions', 'Natural habitats', 'Nigerian biomes',
+                'Ecology of populations', 'Soil', 'Humans and environment', 'Variation in population',
+                'Heredity', 'Biotechnology', 'Theories of evolution', 'Evidence of evolution'
+            ],
+            chemistry: [
+                'Separation and purification', 'Chemical combination', 'Kinetic theory and gas laws',
+                'Atomic structure and bonding', 'Air', 'Water', 'Solubility', 'Environmental pollution',
+                'Acids, bases and salts', 'Oxidation and reduction', 'Electrolysis', 'Energy changes',
+                'Rates of chemical reaction', 'Chemical equilibria', 'Non-metals and compounds',
+                'Metals and compounds', 'Organic compounds', 'Chemistry and industry'
+            ],
+            physics: [
+                'Measurements and units', 'Scalars and vectors', 'Motion', 'Gravitational field',
+                'Equilibrium of forces', 'Work, energy and power', 'Friction', 'Simple machines',
+                'Elasticity', 'Pressure', 'Liquids at rest', 'Temperature', 'Thermal expansion',
+                'Gas laws', 'Quantity of heat', 'Change of state', 'Vapours', 'Structure of matter',
+                'Heat transfer', 'Waves', 'Propagation of sound', 'Characteristics of sound',
+                'Light energy', 'Reflection of light', 'Refraction of light', 'Optical instruments',
+                'Dispersion and colours', 'Electrostatics', 'Capacitors', 'Electric cells',
+                'Current electricity', 'Electrical energy and power', 'Magnets and magnetic fields',
+                'Force on a conductor', 'Electromagnetic induction', 'Simple a.c. circuits',
+                'Conduction of electricity', 'Elementary modern physics', 'Introductory electronics'
+            ],
+            mathematics: [
+                'Number bases and modular arithmetic', 'Fractions, decimals and percentages',
+                'Indices, logarithms and surds', 'Sets', 'Polynomials', 'Variation', 'Inequalities',
+                'Progression', 'Binary operations', 'Matrices and determinants', 'Euclidean geometry',
+                'Mensuration', 'Loci', 'Coordinate geometry', 'Trigonometry', 'Differentiation',
+                'Application of differentiation', 'Integration', 'Representation of data',
+                'Measures of location', 'Measures of dispersion', 'Permutation and combination', 'Probability'
+            ],
+            agric: [
+                'General Agriculture & Land Use', 'Soil Science & Fertility', 'Crop Production & Protection',
+                'Animal Production, Health & Nutrition', 'Agricultural Economics & Extension',
+                'Agricultural Engineering & Farm Mechanization', 'Biotechnology in Agriculture'
+            ],
+            computer: [
+                'Evolution & Classification of Computers', 'Hardware & Software Systems',
+                'Number Systems & Logic Gates', 'Data Representation & Databases',
+                'Programming & Algorithms', 'Computer Networks & Internet Security', 'ICT Applications & Ethics'
+            ],
+            geography: [
+                'Practical Geography & Map Reading', 'Physical Geography (Landforms & Weather)',
+                'Climate, Vegetation & Soils', 'Human Geography & Population',
+                'Economic Geography & Resources', 'Regional Geography of Nigeria & West Africa'
+            ],
+            phe: [
+                'Foundations of Physical Education', 'Human Anatomy & Physiology', 'Sports Psychology & Sociology',
+                'Personal, School & Community Health', 'Nutrition & First Aid', 'Athletics, Games & Officiating'
+            ],
+            literature: [
+                'Drama (African & Non-African)', 'Prose Fiction & Non-Fiction', 'Poetry & Poetic Devices',
+                'Literary Appreciation & Figures of Speech', 'General Literary Principles'
+            ],
+            government: [
+                'Elements of Government', 'Political Ideologies', 'Constitutional Development in Nigeria',
+                'Federalism & Arms of Government', 'Political Parties & Elections', 'International Organizations (ECOWAS, AU, UN)'
+            ],
+            crs: [
+                'Creation & Covenants', 'Leadership in Israel', 'The Gospels & Teachings of Jesus',
+                'The Early Church & Acts of the Apostles', 'Epistles & Christian Living'
+            ],
+            irs: [
+                'Revelation, Preservation & Compilation of the Qur’an', 'Tafsir & Introduction to Tajwid',
+                'Selected Suwar & Ayat (al-Fatihah to an-Nas, Ayatul-Kursiyy)', 'Hadith Literature, Isnad & Matn',
+                'Six Sound Collectors & An-Nawawi’s Hadith', 'Tawhid, Shahadah & Articles of Faith',
+                'Ibadat (Taharah, Salat, Zakah, Sawm, Hajj, Jihad)', 'Islamic Family Law (Marriage, Divorce, Inheritance)',
+                'Sources & Schools of Islamic Law (Fiqh)', 'Islamic Economics & Political System',
+                'Pre-Islamic Arabia & Life of Prophet Muhammad (SAW)', 'Rightly Guided Caliphs & Spread of Islam in West Africa',
+                'Usman dan Fodio & West African Scholars (Sankore, Ibn Battuta, etc.)'
+            ],
+            history: [
+                'Pre-Colonial Nigerian States & Empires', 'Trans-Saharan & Trans-Atlantic Trade',
+                'Colonial Rule & Amalgamation of Nigeria', 'Nationalism & Constitutional Development',
+                'Post-Independence Nigeria & Civil War', 'West African & African History (ECOWAS, AU)'
+            ],
+            visualart: [
+                'Drawing, Painting & Design Elements', 'Sculpture, Ceramics & Textiles',
+                'Traditional Nigerian Art (Nok, Ife, Benin, Igbo-Ukwu)', 'Art History & Appreciation',
+                'Graphics, Printmaking & Art Terminologies'
+            ],
+            music: [
+                'Rudiments & Theory of Music', 'Harmony & Counterpoint', 'African & Nigerian Traditional Music',
+                'Western Music History & Composers', 'Musical Instruments & Classification', 'Form, Analysis & Appreciation'
+            ],
+            yoruba: [
+                'Èdè (Language: Comprehension, Grammar & Orthography)', 'Lítírẹ́sọ̀ Alohùn (Oral Literature)',
+                'Lítírẹ́sọ̀ Àpilẹ̀kọ (Written Prose, Poetry & Drama)', 'Àṣà Yorùbá (Culture, Customs & Traditions)'
+            ],
+            hausa: [
+                'Harshe (Language: Grammar, Comprehension & Translation)', 'Adabin Baka (Oral Literature)',
+                'Rubutaccen Adabi (Written Prose, Poetry & Drama)', 'Al’adu (Hausa Culture & Customs)'
+            ],
+            igbo: [
+                'Asụsụ (Language: Grammar, Comprehension & Orthography)', 'Agụmagụ Ọdịnala (Oral Literature)',
+                'Agụmagụ E Dere Ede (Written Prose, Poetry & Drama)', 'Omenala Igbo (Culture & Traditions)'
+            ],
+            french: [
+                'Compréhension Écrite', 'Grammaire et Structures (Tenses, Pronouns, Agreement)',
+                'Vocabulaire et Expressions Idiomatiques', 'Civilisation Francophone & Littérature'
+            ],
+            arabic: [
+                'Comprehension & Reading Passages', 'Nahw & Sarf (Grammar & Morphology)',
+                'Composition & Translation', 'Arabic Literature (Pre-Islamic to Modern)'
+            ],
+            economics: [
+                'Basic Economic Concepts', 'Demand, Supply & Price Mechanism', 'Theory of Production & Costs',
+                'Market Structures', 'National Income & Inflation', 'Money, Banking & International Trade'
+            ],
+            commerce: [
+                'Occupation & Production', 'Home & Foreign Trade', 'Business Organizations',
+                'Money, Banking & Insurance', 'Transport, Warehousing & Communication', 'Consumer Protection'
+            ],
+            accounting: [
+                'Nature & Scope of Accounting', 'Books of Original Entry & Ledgers', 'Trial Balance & Correction of Errors',
+                'Trading, Profit & Loss Accounts', 'Balance Sheet', 'Partnership, Company & Incomplete Records'
+            ],
+            homeecon: [
+                'Home Economics & Career Opportunities', 'Home Management & Family Living',
+                'Foods & Nutrition', 'Clothing & Textiles', 'Child Development & Family Health'
+            ]
+        };
+
+        /* ----------------------------------------------------------
+         * 2. BUILT-IN OFFLINE QUESTION BANK (All 3 Departments)
+         * ---------------------------------------------------------- */
+        const BUILTIN_QUESTIONS = {
+            english: [
+                { id: 'eng1', year: 2026, topic: 'Synonyms (5Q)', question: 'Choose the word nearest in meaning to the underlined word: The principal delivered an <u>impromptu</u> address.', options: ['Rehearsed', 'Unprepared', 'Hostile', 'Lengthy'], answer: 1, explanation: '“Impromptu” means done without prior planning or rehearsal.' },
+                { id: 'eng2', year: 2025, topic: 'Antonyms (5Q)', question: 'Choose the word opposite in meaning: His <u>meticulous</u> approach impressed the examiners.', options: ['Careful', 'Careless', 'Thorough', 'Brilliant'], answer: 1, explanation: '“Meticulous” means extremely careful; its opposite is “careless”.' },
+                { id: 'eng3', year: 2024, topic: 'Basic grammar & concord (10Q)', question: 'Neither the tutor nor the candidates _______ aware of the new timetable.', options: ['was', 'is', 'were', 'has been'], answer: 2, explanation: 'In “neither...nor”, the verb agrees with the nearer plural subject “candidates”, hence “were”.' },
+                { id: 'eng4', year: 2026, topic: 'Emphatic stress (2Q)', question: 'In “JOHN bought a new laptop yesterday”, which question receives the emphatic answer?', options: ['Who bought a new laptop yesterday?', 'What did John buy yesterday?', 'When did John buy a new laptop?', 'Did John sell a new laptop yesterday?'], answer: 0, explanation: 'Emphasis is on JOHN, so the question asks “Who...?”' },
+                { id: 'eng5', year: 2025, topic: 'Vowels (2Q)', question: 'Choose the word that has the same vowel sound as the underlined letters in s<u>ea</u>t.', options: ['Sit', 'Field', 'Set', 'Let'], answer: 1, explanation: 'Both “seat” and “field” share the long /iː/ vowel sound.' },
+                { id: 'eng6', year: 2024, topic: 'Sentence interpretation (5Q)', question: 'He decided to <u>throw in the towel</u>. This means he decided to:', options: ['Start over', 'Give up', 'Work harder', 'Celebrate'], answer: 1, explanation: '“Throw in the towel” is an idiom meaning to admit defeat or give up.' }
+            ],
+            physics: [
+                { id: 'phy1', year: 2026, topic: 'Simple a.c. circuits', question: 'In a series RLC AC circuit, resonance occurs when:', options: ['X<sub>L</sub> > X<sub>C</sub>', 'X<sub>L</sub> < X<sub>C</sub>', 'X<sub>L</sub> = X<sub>C</sub>', 'X<sub>L</sub> + X<sub>C</sub> = R'], answer: 2, explanation: 'At resonance, X<sub>L</sub> = X<sub>C</sub>, impedance Z = R, and current is maximum.' },
+                { id: 'phy2', year: 2025, topic: 'Simple a.c. circuits', question: 'An AC supply has V<sub>rms</sub> = 220 V. Find the peak voltage V<sub>0</sub>. (√2 = 1.414)', options: ['155.6 V', '220 V', '311.1 V', '440 V'], answer: 2, explanation: 'V<sub>0</sub> = V<sub>rms</sub> × √2 = 220 × 1.414 ≈ 311.1 V.' },
+                { id: 'phy3', year: 2024, topic: 'Motion', question: 'A car starts from rest and accelerates uniformly at 4 m/s² for 5 s. Distance covered is:', options: ['20 m', '40 m', '50 m', '100 m'], answer: 2, explanation: 's = ut + ½at² = 0 + ½(4)(25) = 50 m.' },
+                { id: 'phy4', year: 2026, topic: 'Waves', question: 'Which wave property occurs ONLY in transverse waves?', options: ['Reflection', 'Refraction', 'Diffraction', 'Polarization'], answer: 3, explanation: 'Only transverse waves (like light) can be polarized.' }
+            ],
+            chemistry: [
+                { id: 'chm1', year: 2026, topic: 'Kinetic theory and gas laws', question: 'At constant temperature, the volume of a fixed mass of gas is:', options: ['Directly proportional to P', 'Inversely proportional to P', 'Proportional to T', 'Independent of P'], answer: 1, explanation: 'Boyle’s Law states V ∝ 1/P at constant temperature.' },
+                { id: 'chm2', year: 2025, topic: 'Acids, bases and salts', question: 'What is the pH of a 0.001 M HCl solution?', options: ['1', '2', '3', '11'], answer: 2, explanation: '[H⁺] = 10⁻³ M ⇒ pH = −log(10⁻³) = 3.' },
+                { id: 'chm3', year: 2024, topic: 'Atomic structure and bonding', question: 'Which element has the highest electronegativity?', options: ['Oxygen', 'Nitrogen', 'Chlorine', 'Fluorine'], answer: 3, explanation: 'Fluorine has the highest electronegativity (4.0) on the Pauling scale.' },
+                { id: 'chm4', year: 2026, topic: 'Organic compounds', question: 'The general molecular formula of alkanes is:', options: ['C<sub>n</sub>H<sub>2n</sub>', 'C<sub>n</sub>H<sub>2n+2</sub>', 'C<sub>n</sub>H<sub>2n−2</sub>', 'C<sub>n</sub>H<sub>2n+1</sub>OH'], answer: 1, explanation: 'Alkanes are saturated hydrocarbons with formula C<sub>n</sub>H<sub>2n+2</sub>.' }
+            ],
+            mathematics: [
+                { id: 'mth1', year: 2026, topic: 'Differentiation', question: 'Differentiate y = 3x⁴ − 5x² + 7 with respect to x.', options: ['12x³ − 10x', '12x³ − 5x', '3x³ − 10x', '12x⁴ − 10x²'], answer: 0, explanation: 'Power rule gives dy/dx = 12x³ − 10x.' },
+                { id: 'mth2', year: 2025, topic: 'Indices, logarithms and surds', question: 'If log<sub>10</sub>(2x − 1) = 2, find x.', options: ['10.5', '49.5', '50.5', '100.5'], answer: 2, explanation: '2x − 1 = 10² = 100 ⇒ 2x = 101 ⇒ x = 50.5.' },
+                { id: 'mth3', year: 2024, topic: 'Progression', question: 'Find the 10th term of the AP: 3, 7, 11, 15, ...', options: ['35', '39', '41', '43'], answer: 1, explanation: 'T<sub>10</sub> = a + 9d = 3 + 9(4) = 39.' },
+                { id: 'mth4', year: 2026, topic: 'Matrices and determinants', question: 'Find the determinant of [[4, 2], [3, 5]].', options: ['14', '20', '26', '−14'], answer: 0, explanation: 'det = (4×5) − (2×3) = 20 − 6 = 14.' }
+            ],
+            biology: [
+                { id: 'bio1', year: 2026, topic: 'Living organisms', question: 'Which organelle is known as the powerhouse of the cell?', options: ['Ribosome', 'Golgi body', 'Mitochondrion', 'Lysosome'], answer: 2, explanation: 'Mitochondria produce ATP during cellular respiration.' },
+                { id: 'bio2', year: 2025, topic: 'Heredity', question: 'How many chromosomes are in a normal human somatic cell?', options: ['23', '44', '46', '48'], answer: 2, explanation: 'Human body cells are diploid with 2n = 46 chromosomes.' },
+                { id: 'bio3', year: 2024, topic: 'Co-ordination and control', question: 'Which hormone lowers blood glucose levels?', options: ['Glucagon', 'Insulin', 'Adrenaline', 'Thyroxine'], answer: 1, explanation: 'Insulin promotes uptake of glucose from the blood into cells.' }
+            ],
+            literature: [
+                { id: 'lit1', year: 2026, topic: 'Literary Appreciation & Figures of Speech', question: '“The wind whispered through the trees” is an example of:', options: ['Simile', 'Personification', 'Hyperbole', 'Irony'], answer: 1, explanation: 'Giving human action (“whispered”) to wind is personification.' },
+                { id: 'lit2', year: 2025, topic: 'General Literary Principles', question: 'A speech delivered by a character alone on stage revealing inner thoughts is a:', options: ['Dialogue', 'Soliloquy', 'Epilogue', 'Prologue'], answer: 1, explanation: 'A soliloquy lets the audience hear a character’s private thoughts.' }
+            ],
+            government: [
+                { id: 'gov1', year: 2026, topic: 'Elements of Government', question: 'The principle of separation of powers is mainly designed to:', options: ['Prevent tyranny', 'Abolish elections', 'Weaken the judiciary', 'Delay laws'], answer: 0, explanation: 'Separating powers prevents any one arm from becoming absolute.' },
+                { id: 'gov2', year: 2025, topic: 'Constitutional Development in Nigeria', question: 'Nigeria became a republic in what year?', options: ['1957', '1960', '1963', '1966'], answer: 2, explanation: 'Nigeria adopted the Republican Constitution on October 1, 1963.' }
+            ],
+            crs: [
+                { id: 'crs1', year: 2026, topic: 'Creation & Covenants', question: 'What was the sign of God’s covenant with Noah?', options: ['Circumcision', 'Rainbow', 'Pillar of fire', 'Dove'], answer: 1, explanation: 'God placed the rainbow in the sky as the sign of His covenant with Noah.' }
+            ],
+            irs: [
+                { id: 'irs1', year: 2026, topic: 'Revelation, Preservation & Compilation of the Qur’an', question: 'The first revelation of the Glorious Qur’an was received by Prophet Muhammad (SAW) in:', options: ['Cave Thawr', 'Cave Hira', 'Masjid al-Nabawi', 'Mount Arafah'], answer: 1, explanation: 'Surah al-Alaq (96:1–5) was first revealed to the Prophet (SAW) in Cave Hira on Mount Nur.' },
+                { id: 'irs2', year: 2025, topic: 'Hadith Literature, Isnad & Matn', question: 'In Hadith terminology, the chain of narrators is known as:', options: ['Matn', 'Isnad', 'Sahih', 'Tafsir'], answer: 1, explanation: 'Isnad refers to the chain of transmission/narrators, while Matn is the actual text of the Hadith.' },
+                { id: 'irs3', year: 2024, topic: 'Ibadat (Taharah, Salat, Zakah, Sawm, Hajj, Jihad)', question: 'Which of the following is NOT one of the five pillars of Islam?', options: ['Shahadah', 'Salat', 'Zakah', 'Jihad'], answer: 3, explanation: 'The five pillars are Shahadah, Salat, Zakah, Sawm (fasting), and Hajj.' }
+            ],
+            history: [
+                { id: 'his1', year: 2026, topic: 'Colonial Rule & Amalgamation of Nigeria', question: 'In what year were the Northern and Southern Protectorates of Nigeria amalgamated?', options: ['1900', '1914', '1922', '1960'], answer: 1, explanation: 'Lord Frederick Lugard amalgamated the Northern and Southern Protectorates in 1914.' }
+            ],
+            agric: [
+                { id: 'agr1', year: 2026, topic: 'Soil Science & Fertility', question: 'Which soil type has the highest water-holding capacity?', options: ['Sandy soil', 'Loamy soil', 'Clayey soil', 'Gravel'], answer: 2, explanation: 'Clayey soil has very fine particles and tiny pore spaces, retaining the most water.' }
+            ],
+            computer: [
+                { id: 'cmp1', year: 2026, topic: 'Number Systems & Logic Gates', question: 'Which logic gate outputs HIGH (1) only when ALL its inputs are HIGH (1)?', options: ['OR gate', 'AND gate', 'XOR gate', 'NOT gate'], answer: 1, explanation: 'The AND gate requires every input to be 1 in order to produce an output of 1.' }
+            ],
+            geography: [
+                { id: 'geo1', year: 2026, topic: 'Physical Geography (Landforms & Weather)', question: 'Which instrument is used to measure atmospheric pressure?', options: ['Hygrometer', 'Anemometer', 'Barometer', 'Thermometer'], answer: 2, explanation: 'A barometer measures atmospheric pressure.' }
+            ],
+            phe: [
+                { id: 'phe1', year: 2026, topic: 'Human Anatomy & Physiology', question: 'Which organ is primarily responsible for pumping blood throughout the human body?', options: ['Lungs', 'Liver', 'Heart', 'Kidney'], answer: 2, explanation: 'The heart is the muscular pump of the circulatory system.' }
+            ],
+            visualart: [
+                { id: 'vis1', year: 2026, topic: 'Traditional Nigerian Art (Nok, Ife, Benin, Igbo-Ukwu)', question: 'Nok culture is most famous for its ancient:', options: ['Terracotta sculptures', 'Oil paintings', 'Marble statues', 'Stained glass'], answer: 0, explanation: 'The Nok culture of central Nigeria is renowned for its intricate terracotta figures.' }
+            ],
+            music: [
+                { id: 'mus1', year: 2026, topic: 'Rudiments & Theory of Music', question: 'How many semitones make up one octave in Western music?', options: ['7', '8', '10', '12'], answer: 3, explanation: 'An octave consists of 12 semitones (half steps).' }
+            ],
+            yoruba: [
+                { id: 'yor1', year: 2026, topic: 'Èdè (Language: Comprehension, Grammar & Orthography)', question: 'How many letters are in the standard Yoruba alphabet?', options: ['24', '25', '26', '28'], answer: 1, explanation: 'The standard Yoruba alphabet contains 25 letters (18 consonants and 7 oral vowels).' }
+            ],
+            hausa: [
+                { id: 'hau1', year: 2026, topic: 'Harshe (Language: Grammar, Comprehension & Translation)', question: 'What is the Hausa word for “book”?', options: ['Gida', 'Littafi', 'Kasuwa', 'Makaranta'], answer: 1, explanation: '“Littafi” means book in Hausa.' }
+            ],
+            igbo: [
+                { id: 'igb1', year: 2026, topic: 'Asụsụ (Language: Grammar, Comprehension & Orthography)', question: 'What is the Igbo word for “water”?', options: ['Mmiri', 'Nri', 'Ọkụ', 'Ụlọ'], answer: 0, explanation: '“Mmiri” means water in Igbo.' }
+            ],
+            french: [
+                { id: 'fre1', year: 2026, topic: 'Grammaire et Structures (Tenses, Pronouns, Agreement)', question: 'Choose the correct form: “Nous _______ à l’école chaque matin.”', options: ['vais', 'va', 'allons', 'vont'], answer: 2, explanation: 'The first-person plural conjugation of “aller” for “nous” is “allons”.' }
+            ],
+            arabic: [
+                { id: 'arb1', year: 2026, topic: 'Comprehension & Reading Passages', question: 'What does the Arabic word “المَدْرَسَةُ” (al-Madrasah) mean?', options: ['Mosque', 'Market', 'School', 'House'], answer: 2, explanation: 'Al-Madrasah means “the school”.' }
+            ],
+            homeecon: [
+                { id: 'hme1', year: 2026, topic: 'Foods & Nutrition', question: 'Which vitamin is primarily obtained from early morning sunlight?', options: ['Vitamin A', 'Vitamin B12', 'Vitamin C', 'Vitamin D'], answer: 3, explanation: 'Sunlight enables the skin to synthesize Vitamin D.' }
+            ],
+            economics: [
+                { id: 'eco1', year: 2026, topic: 'Basic Economic Concepts', question: 'The fundamental problem of economics is:', options: ['Inflation', 'Scarcity', 'Unemployment', 'Taxation'], answer: 1, explanation: 'Scarcity arises because wants are unlimited while resources are limited.' },
+                { id: 'eco2', year: 2025, topic: 'Demand, Supply & Price Mechanism', question: 'According to the law of demand, when price rises (ceteris paribus), quantity demanded:', options: ['Rises', 'Falls', 'Remains constant', 'Doubles'], answer: 1, explanation: 'Price and quantity demanded are inversely related.' }
+            ],
+            commerce: [
+                { id: 'com1', year: 2026, topic: 'Business Organizations', question: 'A business owned and controlled by one person is a:', options: ['Partnership', 'Sole proprietorship', 'Public company', 'Cooperative'], answer: 1, explanation: 'A sole proprietorship is owned and managed by a single individual.' }
+            ],
+            accounting: [
+                { id: 'acc1', year: 2026, topic: 'Nature & Scope of Accounting', question: 'The basic accounting equation is:', options: ['Assets = Capital − Liabilities', 'Assets = Capital + Liabilities', 'Capital = Assets + Liabilities', 'Profit = Assets − Capital'], answer: 1, explanation: 'Total Assets always equal Owner’s Equity (Capital) + Liabilities.' }
+            ]
+        };
+
+        /* ----------------------------------------------------------
+         * 3. APP CONTROLLER (Device-Lock, Departments, CBT Engine)
+         * ---------------------------------------------------------- */
+        const app = {
+            FREE_YEARS: [2024, 2025, 2026],
+            department: 'science',
+            selectedYear: 2026,
+            selectedSubjects: [...DEFAULT_COMBOS.science],
+            mode: 'exam',
+            timeLimitMinutes: 120,
+            activeSyllabusSubject: 'english',
+
+            // Storage keys
+            LS_DEVICE_ID: 'apex_device_id_v3',
+            LS_UNLOCKED_KEY: 'apex_unlock_key_v3',
+            LS_SETTINGS: 'apex_settings_v3',
+            LS_CUSTOM: 'apex_custom_questions_v3',
+            LS_HISTORY: 'apex_exam_history_v3',
+            LS_SYLLABUS: 'apex_syllabus_progress_v3',
+
+            deviceId: '',
+            isUnlocked: false,
+            settings: {
+                bankName: 'OPay',
+                accountNumber: '7076975120',
+                accountName: 'ABDULMAJEED YAKUB',
+                whatsapp: '2347076975120',
+                secretSalt: ''
+            },
+            customQuestions: {},
+            history: [],
+            syllabusDone: {},
+
+            // Exam Runtime State
+            examPool: {},
+            activeSubjectId: null,
+            currentQuestionIndex: 0,
+            userAnswers: {},
+            flaggedQuestions: {},
+            remainingSeconds: 0,
+            totalSeconds: 0,
+            timerInterval: null,
+            isPaused: false,
+            isExamActive: false,
+
+            init() {
+                this.loadDeviceAndSettings();
+                this.loadStorage();
+                this.populateSelects();
+                this.syncPaymentUI();
+                this.renderArenaYearGrid();
+                this.renderSubjectGrid();
+                this.updateSummary();
+                this.renderArchive();
+                this.renderSyllabus();
+                this.renderAnalytics();
+                this.renderCustomQuestionsList();
+                this.bindKeyboardShortcuts();
+                calc.initDrag();
+            },
+
+            /* --- Device-Locked Security System (1 Key Per Phone) --- */
+            loadDeviceAndSettings() {
+                // Load or generate deterministic unique Device ID
+                let did = localStorage.getItem(this.LS_DEVICE_ID);
+                if (!did) {
+                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                    const rand = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+                    did = `ASA-${rand(4)}-${rand(2)}`;
+                    localStorage.setItem(this.LS_DEVICE_ID, did);
+                }
+                this.deviceId = did;
+
+                // Load saved Tutor settings
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.LS_SETTINGS) || 'null');
+                    if (saved && saved.accountNumber) this.settings = { ...this.settings, ...saved };
+                } catch {}
+
+                // Validate saved unlock key strictly against THIS Device ID
+                const savedKey = (localStorage.getItem(this.LS_UNLOCKED_KEY) || '').trim().toUpperCase();
+                this.isUnlocked = savedKey === this.computeDeviceKey(this.deviceId);
+            },
+
+            // Deterministic hash function: generates unique KEY-XXXX-XXXX per Device ID
+            computeDeviceKey(deviceId) {
+                const input = `${String(deviceId || '').trim().toUpperCase()}::${this.settings.secretSalt}`;
+                let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
+                for (let i = 0; i < input.length; i++) {
+                    const ch = input.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ ch, 2654435761);
+                    h2 = Math.imul(h2 ^ ch, 1597334677);
+                }
+                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+                const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+                const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+                return `KEY-${part1}-${part2}`;
+            },
+
+            isYearAccessible(year) {
+                return this.FREE_YEARS.includes(Number(year)) || this.isUnlocked;
+            },
+
+            syncPaymentUI() {
+                // Header Unlock button
+                const hBtn = document.getElementById('header-unlock-btn');
+                if (this.isUnlocked) {
+                    hBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold';
+                    hBtn.innerHTML = `<i class="fa-solid fa-unlock"></i><span class="hidden sm:inline">PRO Unlocked</span>`;
+                } else {
+                    hBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold shadow';
+                    hBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span class="hidden sm:inline">Unlock (₦1,000)</span>`;
+                }
+
+                // Arena status badge
+                const aBadge = document.getElementById('arena-lock-status');
+                if (this.isUnlocked) {
+                    aBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    aBadge.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> All 29 Years Unlocked`;
+                } else {
+                    aBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+                    aBadge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> 2024–2026 Free • Others ₦1,000`;
+                }
+
+                // Activation modal fields
+                document.getElementById('pay-bank-name').textContent = this.settings.bankName;
+                document.getElementById('pay-account-number').textContent = this.settings.accountNumber;
+                document.getElementById('pay-account-name').textContent = this.settings.accountName;
+                document.getElementById('modal-device-id').textContent = this.deviceId;
+                const waMsg = encodeURIComponent(`Hello Apex Scholars Academy, I just transferred ₦1,000 to ${this.settings.bankName} ${this.settings.accountNumber} (${this.settings.accountName}). My Device ID is: ${this.deviceId}. Please send my unlock key.`);
+                const waNum = (this.settings.whatsapp || '').replace(/\D/g, '');
+                document.getElementById('pay-whatsapp-link').href = `https://wa.me/${waNum}?text=${waMsg}`;
+
+                // Tutor Admin fields
+                document.getElementById('tutor-own-device-id').textContent = this.deviceId;
+                document.getElementById('tutor-own-unlock-badge').textContent = this.isUnlocked ? 'Unlocked ✓' : 'Locked';
+                document.getElementById('tutor-own-unlock-badge').className = this.isUnlocked
+                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[11px]'
+                    : 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[11px]';
+                document.getElementById('set-bank-name').value = this.settings.bankName;
+                document.getElementById('set-account-number').value = this.settings.accountNumber;
+                document.getElementById('set-account-name').value = this.settings.accountName;
+                document.getElementById('set-whatsapp').value = this.settings.whatsapp;
+                document.getElementById('set-secret-salt').value = this.settings.secretSalt;
+            },
+
+            openActivationModal() {
+                document.getElementById('activation-error').classList.add('hidden');
+                document.getElementById('activation-key-input').value = '';
+                this.syncPaymentUI();
+                document.getElementById('activation-modal').classList.remove('hidden');
+            },
+            closeActivationModal() { document.getElementById('activation-modal').classList.add('hidden'); },
+
+            attemptUnlock() {
+                const entered = (document.getElementById('activation-key-input').value || '').trim().toUpperCase();
+                const expected = this.computeDeviceKey(this.deviceId);
+                const err = document.getElementById('activation-error');
+                if (entered === expected) {
+                    localStorage.setItem(this.LS_UNLOCKED_KEY, entered);
+                    this.isUnlocked = true;
+                    this.syncPaymentUI();
+                    this.renderArenaYearGrid();
+                    this.closeActivationModal();
+                    this.showToast('Unlocked! All years (1998–2026) are now active on this phone.');
+                } else {
+                    err.classList.remove('hidden');
+                    err.textContent = 'Invalid key for this device. Keys are locked to a single phone.';
+                }
+            },
+
+            generateKeyForStudent() {
+                const studentDid = (document.getElementById('admin-student-device-id').value || '').trim().toUpperCase();
+                if (!studentDid || studentDid.length < 6) {
+                    this.showToast('Enter a valid Student Device ID (e.g. ASA-XXXX-XX).');
+                    return;
+                }
+                const key = this.computeDeviceKey(studentDid);
+                document.getElementById('admin-generated-key-value').textContent = key;
+                document.getElementById('admin-generated-key-box').classList.remove('hidden');
+            },
+
+            quickUnlockThisDevice() {
+                const key = this.computeDeviceKey(this.deviceId);
+                localStorage.setItem(this.LS_UNLOCKED_KEY, key);
+                this.isUnlocked = true;
+                this.syncPaymentUI();
+                this.renderArenaYearGrid();
+                this.showToast('This device is now unlocked for all years!');
+            },
+
+            saveAdminSettings(e) {
+                e.preventDefault();
+                this.settings = {
+                    bankName: document.getElementById('set-bank-name').value.trim(),
+                    accountNumber: document.getElementById('set-account-number').value.trim(),
+                    accountName: document.getElementById('set-account-name').value.trim(),
+                    whatsapp: document.getElementById('set-whatsapp').value.trim(),
+                    secretSalt: ''
+                };
+                localStorage.setItem(this.LS_SETTINGS, JSON.stringify(this.settings));
+                this.syncPaymentUI();
+                const m = document.getElementById('settings-saved-msg');
+                m.classList.remove('hidden');
+                setTimeout(() => m.classList.add('hidden'), 2500);
+            },
+
+            /* --- Storage & Helpers --- */
+            loadStorage() {
+                try {
+                    this.customQuestions = JSON.parse(localStorage.getItem(this.LS_CUSTOM) || '{}');
+                    this.history = JSON.parse(localStorage.getItem(this.LS_HISTORY) || '[]');
+                    this.syllabusDone = JSON.parse(localStorage.getItem(this.LS_SYLLABUS) || '{}');
+                } catch { this.customQuestions = {}; this.history = []; this.syllabusDone = {}; }
+            },
+
+            copyText(text, msg = 'Copied!') {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                this.showToast(msg);
+            },
+
+            showToast(msg) {
+                const t = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                t.classList.remove('hidden');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+            },
+
+            populateSelects() {
+                const allSubjs = Object.values(SUBJECT_META);
+                const opts = allSubjs.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                document.getElementById('archive-subject').innerHTML = `<option value="all">All Subjects</option>` + opts;
+                document.getElementById('ai-subject').innerHTML = opts;
+                document.getElementById('cq-subject').innerHTML = opts;
+
+                let yOpts = '';
+                for (let y = 2026; y >= 1998; y--) {
+                    const locked = !this.FREE_YEARS.includes(y) && !this.isUnlocked;
+                    yOpts += `<option value="${y}">${y}${locked ? ' 🔒' : ''}</option>`;
+                }
+                document.getElementById('archive-year').innerHTML = `<option value="all">All Accessible Years</option>` + yOpts;
+                document.getElementById('ai-year').innerHTML = yOpts.replace(/ 🔒/g, '');
+            },
+
+            getSubjectQuestions(subjId, yearFilter = null) {
+                const base = BUILTIN_QUESTIONS[subjId] || [];
+                const extra = this.customQuestions[subjId] || [];
+                const all = [...extra, ...base];
+                if (!yearFilter) return all;
+                const byYear = all.filter(q => Number(q.year) === Number(yearFilter));
+                return byYear.length ? byYear : all;
+            },
+
+            /* --- Navigation --- */
+            switchTab(tabId) {
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+                document.querySelectorAll('.nav-tab').forEach(btn => {
+                    const a = btn.dataset.nav === tabId;
+                    btn.className = `nav-tab px-4 py-3 text-sm border-b-2 flex items-center gap-2 transition ${a ? 'font-bold border-emerald-500 text-white' : 'font-semibold border-transparent text-slate-400 hover:text-white'}`;
+                });
+                document.querySelectorAll('.mnav-btn').forEach(btn => {
+                    const a = btn.dataset.mnav === tabId;
+                    btn.className = `mnav-btn flex flex-col items-center text-[10px] px-2 py-1 ${a ? 'font-bold text-emerald-400' : 'font-medium text-slate-400'}`;
+                });
+                if (tabId === 'archive') this.renderArchive();
+                if (tabId === 'analytics') this.renderAnalytics();
+                if (tabId === 'tutor') { this.syncPaymentUI(); this.renderCustomQuestionsList(); }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            /* --- Arena Setup: Dept, Years, Subjects --- */
+            setDepartment(dept) {
+                this.department = dept;
+                this.selectedSubjects = [...DEFAULT_COMBOS[dept]];
+                document.querySelectorAll('.dept-btn').forEach(b => {
+                    const active = b.dataset.dept === dept;
+                    b.className = `dept-btn p-3 rounded-xl border-2 text-xs sm:text-sm font-bold text-center transition ${active ? 'border-navy-900 bg-navy-900 text-white shadow' : 'border-slate-200 bg-white text-slate-700 hover:border-navy-900'}`;
+                });
+                this.renderSubjectGrid();
+                this.updateSummary();
+            },
+
+            renderArenaYearGrid() {
+                const grid = document.getElementById('arena-year-grid');
+                grid.innerHTML = '';
+                for (let y = 2026; y >= 1998; y--) {
+                    const unlocked = this.isYearAccessible(y);
+                    const isSelected = y === this.selectedYear;
+                    const btn = document.createElement('button');
+                    btn.className = `py-2 rounded-lg text-xs font-bold border transition flex items-center justify-center gap-1 ${
+                        isSelected
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow'
+                            : unlocked
+                                ? 'bg-slate-50 text-navy-900 border-slate-300 hover:border-emerald-500'
+                                : 'bg-slate-100 text-slate-400 border-slate-200 hover:border-amber-400'
+                    }`;
+                    btn.innerHTML = unlocked ? `${y}` : `${y} <i class="fa-solid fa-lock text-[9px] text-amber-500"></i>`;
+                    btn.onclick = () => {
+                        if (!unlocked) { this.openActivationModal(); return; }
+                        this.selectedYear = y;
+                        this.renderArenaYearGrid();
+                        this.updateSummary();
+                    };
+                    grid.appendChild(btn);
+                }
+            },
+
+            renderSubjectGrid() {
+                const grid = document.getElementById('subject-grid');
+                grid.innerHTML = '';
+                const deptSubjs = Object.values(SUBJECT_META).filter(s => s.dept.includes(this.department));
+                deptSubjs.forEach(subj => {
+                    const isSelected = this.selectedSubjects.includes(subj.id);
+                    const avail = this.getSubjectQuestions(subj.id).length;
+                    const card = document.createElement('div');
+                    card.onclick = () => this.toggleSubject(subj.id);
+                    card.className = `cursor-pointer rounded-xl p-3.5 border-2 transition flex items-center gap-3 ${isSelected ? 'border-navy-900 bg-navy-900 text-white shadow' : 'border-slate-200 bg-white hover:border-navy-900/40'}`;
+                    card.innerHTML = `
+                        <div class="w-10 h-10 rounded-lg ${isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-navy-900'} flex items-center justify-center text-base shrink-0">
+                            <i class="fa-solid ${subj.icon}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-xs sm:text-sm truncate">${subj.name}</div>
+                            <div class="text-[10px] ${isSelected ? 'text-gold-400' : 'text-slate-500'} font-semibold">Target: ${subj.targetQ}Q • ${avail} loaded</div>
+                        </div>
+                        <div class="w-5 h-5 rounded-full ${isSelected ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300'} flex items-center justify-center text-[10px] shrink-0">
+                            ${isSelected ? '<i class="fa-solid fa-check"></i>' : ''}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            },
+
+            toggleSubject(id) {
+                if (id === 'english') return; // English is compulsory in JAMB
+                const idx = this.selectedSubjects.indexOf(id);
+                if (idx > -1) this.selectedSubjects.splice(idx, 1);
+                else if (this.selectedSubjects.length < 4) this.selectedSubjects.push(id);
+                this.renderSubjectGrid();
+                this.updateSummary();
+            },
+
+            setMode(m) {
+                this.mode = m;
+                document.getElementById('mode-btn-exam').className = m === 'exam' ? 'p-3 rounded-xl border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold text-left transition' : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs font-bold text-left hover:border-navy-900 transition';
+                document.getElementById('mode-btn-practice').className = m === 'practice' ? 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-bold text-left transition' : 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs font-bold text-left hover:border-emerald-500 transition';
+            },
+
+            setTimeLimit(mins) {
+                this.timeLimitMinutes = mins;
+                document.querySelectorAll('.time-btn').forEach(b => b.className = 'time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700');
+                document.getElementById(`time-btn-${mins}`).className = 'time-btn py-2 rounded-lg border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold';
+                this.updateSummary();
+            },
+
+            updateSummary() {
+                document.getElementById('summary-dept').textContent = this.department;
+                document.getElementById('summary-year').textContent = `${this.selectedYear} ${this.FREE_YEARS.includes(this.selectedYear) ? '(Free)' : '(Unlocked)'}`;
+                document.getElementById('summary-subjects-count').textContent = `${this.selectedSubjects.length} / 4`;
+                const totalQ = this.selectedSubjects.reduce((s, id) => s + this.getSubjectQuestions(id).length, 0);
+                document.getElementById('summary-questions-count').textContent = totalQ;
+                document.getElementById('summary-duration').textContent = `${this.timeLimitMinutes} Minutes`;
+            },
+
+            /* --- Active CBT Exam Engine --- */
+            startExam(customPool = null) {
+                if (!this.isYearAccessible(this.selectedYear)) { this.openActivationModal(); return; }
+                if (!customPool && this.selectedSubjects.length === 0) { document.getElementById('setup-error').classList.remove('hidden'); return; }
+
+                this.examPool = customPool || {};
+                if (!customPool) {
+                    this.selectedSubjects.forEach(id => { this.examPool[id] = this.getSubjectQuestions(id, this.selectedYear); });
+                } else {
+                    this.selectedSubjects = Object.keys(customPool);
+                }
+
+                this.userAnswers = {};
+                this.flaggedQuestions = {};
+                this.activeSubjectId = this.selectedSubjects[0];
+                this.currentQuestionIndex = 0;
+                this.totalSeconds = this.timeLimitMinutes * 60;
+                this.remainingSeconds = this.totalSeconds;
+                this.isPaused = false;
+                this.isExamActive = true;
+
+                document.getElementById('global-header').classList.add('hidden');
+                document.getElementById('portal-main').classList.add('hidden');
+                document.getElementById('mobile-bottom-nav').classList.add('hidden');
+                document.getElementById('screen-results').classList.add('hidden');
+                document.getElementById('screen-exam').classList.remove('hidden');
+
+                document.getElementById('exam-mode-badge').textContent = this.mode === 'exam' ? 'Exam Mode' : 'Practice Mode';
+                document.getElementById('btn-pause').classList.toggle('hidden', this.mode !== 'practice');
+
+                this.renderSubjectTabs();
+                this.renderQuestion();
+                this.startTimer();
+                window.scrollTo({ top: 0 });
+            },
+
+            startTimer() {
+                clearInterval(this.timerInterval);
+                this.updateTimerDisplay();
+                this.timerInterval = setInterval(() => {
+                    if (this.isPaused) return;
+                    this.remainingSeconds--;
+                    this.updateTimerDisplay();
+                    if (this.remainingSeconds <= 0) { clearInterval(this.timerInterval); this.submitExam(); }
+                }, 1000);
+            },
+            togglePause() {
+                this.isPaused = !this.isPaused;
+                document.getElementById('btn-pause').innerHTML = this.isPaused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>';
+            },
+            updateTimerDisplay() {
+                const m = Math.floor(Math.max(0, this.remainingSeconds) / 60);
+                const s = Math.max(0, this.remainingSeconds) % 60;
+                document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                const box = document.getElementById('timer-container');
+                box.classList.remove('text-amber-400', 'border-amber-500', 'text-red-400', 'border-red-500', 'timer-pulse');
+                if (this.remainingSeconds <= 60) box.classList.add('text-red-400', 'border-red-500', 'timer-pulse');
+                else if (this.remainingSeconds <= 300) box.classList.add('text-amber-400', 'border-amber-500');
+            },
+            renderSubjectTabs() {
+                const el = document.getElementById('exam-subject-tabs');
+                el.innerHTML = '';
+                this.selectedSubjects.forEach(id => {
+                    const meta = SUBJECT_META[id];
+                    const qs = this.examPool[id] || [];
+                    const done = qs.filter(q => this.userAnswers[q.id] !== undefined).length;
+                    const active = id === this.activeSubjectId;
+                    const btn = document.createElement('button');
+                    btn.onclick = () => { this.activeSubjectId = id; this.currentQuestionIndex = 0; this.renderSubjectTabs(); this.renderQuestion(); };
+                    btn.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ${active ? 'bg-emerald-600 text-white' : 'bg-navy-800 text-slate-300'}`;
+                    btn.innerHTML = `<i class="fa-solid ${meta.icon}"></i> ${meta.name} <span class="text-[10px] opacity-80">(${done}/${qs.length})</span>`;
+                    el.appendChild(btn);
+                });
+            },
+            renderQuestion() {
+                const qs = this.examPool[this.activeSubjectId] || [];
+                const q = qs[this.currentQuestionIndex];
+                if (!q) return;
+                const sel = this.userAnswers[q.id];
+                const flagged = !!this.flaggedQuestions[q.id];
+
+                document.getElementById('q-number-badge').textContent = `Q ${this.currentQuestionIndex + 1} / ${qs.length}`;
+                document.getElementById('q-year-badge').textContent = q.year || this.selectedYear;
+                document.getElementById('q-topic-badge').textContent = q.topic;
+                document.getElementById('question-text').innerHTML = q.question;
+
+                const flagBtn = document.getElementById('btn-flag');
+                flagBtn.className = flagged
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-amber-400 bg-amber-100 text-amber-800 text-xs font-bold'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold';
+                flagBtn.innerHTML = `<i class="${flagged ? 'fa-solid' : 'fa-regular'} fa-flag"></i> ${flagged ? 'Flagged' : 'Flag'}`;
+
+                const optWrap = document.getElementById('options-container');
+                optWrap.innerHTML = '';
+                const labels = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, i) => {
+                    const isSel = sel === i;
+                    const isCor = i === q.answer;
+                    let cls = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-start gap-3 transition ';
+                    let bcls = 'w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ';
+                    if (this.mode === 'practice' && sel !== undefined) {
+                        if (isCor) { cls += 'border-emerald-500 bg-emerald-50'; bcls += 'bg-emerald-600 text-white'; }
+                        else if (isSel) { cls += 'border-red-500 bg-red-50'; bcls += 'bg-red-600 text-white'; }
+                        else { cls += 'border-slate-200 opacity-70'; bcls += 'bg-slate-100 text-slate-600'; }
+                    } else if (isSel) { cls += 'border-navy-900 bg-navy-900/5'; bcls += 'bg-navy-900 text-white'; }
+                    else { cls += 'border-slate-200 bg-white hover:border-navy-900/40'; bcls += 'bg-slate-100 text-slate-700'; }
+
+                    const btn = document.createElement('button');
+                    btn.className = cls;
+                    btn.onclick = () => { this.userAnswers[q.id] = i; this.renderSubjectTabs(); this.renderQuestion(); };
+                    btn.innerHTML = `<span class="${bcls}">${labels[i]}</span><span class="text-sm sm:text-base font-medium pt-1">${opt}</span>`;
+                    optWrap.appendChild(btn);
+                });
+
+                const fb = document.getElementById('practice-feedback');
+                if (this.mode === 'practice' && sel !== undefined) {
+                    const ok = sel === q.answer;
+                    fb.className = `rounded-xl p-4 border text-sm animate-fade-in ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`;
+                    fb.innerHTML = `<div class="font-bold mb-1">${ok ? '✓ Correct!' : `✗ Correct answer: Option ${labels[q.answer]}`}</div><p class="text-xs sm:text-sm">${q.explanation}</p>`;
+                } else fb.className = 'hidden';
+
+                document.getElementById('btn-prev').disabled = this.currentQuestionIndex === 0;
+                this.renderPalette();
+            },
+            toggleFlag() {
+                const q = this.examPool[this.activeSubjectId][this.currentQuestionIndex];
+                this.flaggedQuestions[q.id] = !this.flaggedQuestions[q.id];
+                this.renderQuestion();
+            },
+            prevQuestion() { if (this.currentQuestionIndex > 0) { this.currentQuestionIndex--; this.renderQuestion(); } },
+            nextQuestion() {
+                const qs = this.examPool[this.activeSubjectId];
+                if (this.currentQuestionIndex < qs.length - 1) { this.currentQuestionIndex++; this.renderQuestion(); }
+                else {
+                    const nextIdx = this.selectedSubjects.indexOf(this.activeSubjectId) + 1;
+                    if (nextIdx < this.selectedSubjects.length) {
+                        this.activeSubjectId = this.selectedSubjects[nextIdx];
+                        this.currentQuestionIndex = 0;
+                        this.renderSubjectTabs(); this.renderQuestion();
+                    } else this.openSubmitModal();
+                }
+            },
+            renderPalette() {
+                const qs = this.examPool[this.activeSubjectId] || [];
+                const build = (c) => {
+                    c.innerHTML = '';
+                    qs.forEach((q, i) => {
+                        const ans = this.userAnswers[q.id] !== undefined;
+                        const flg = !!this.flaggedQuestions[q.id];
+                        const cur = i === this.currentQuestionIndex;
+                        const b = document.createElement('button');
+                        b.textContent = i + 1;
+                        b.className = `h-9 rounded-lg text-xs font-bold border-2 ${flg ? 'bg-amber-400 text-amber-950 border-amber-500' : ans ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200'} ${cur ? 'ring-2 ring-navy-900 ring-offset-1' : ''}`;
+                        b.onclick = () => { this.currentQuestionIndex = i; this.renderQuestion(); document.getElementById('mobile-palette-drawer').classList.add('hidden'); };
+                        c.appendChild(b);
+                    });
+                };
+                build(document.getElementById('question-palette'));
+                build(document.getElementById('mobile-question-palette'));
+                document.getElementById('palette-progress').textContent = `${qs.filter(q => this.userAnswers[q.id] !== undefined).length}/${qs.length}`;
+            },
+            toggleMobilePalette() { document.getElementById('mobile-palette-drawer').classList.toggle('hidden'); },
+            openSubmitModal() {
+                let total = 0, ans = 0, flg = 0;
+                this.selectedSubjects.forEach(id => (this.examPool[id] || []).forEach(q => {
+                    total++;
+                    if (this.userAnswers[q.id] !== undefined) ans++;
+                    if (this.flaggedQuestions[q.id]) flg++;
+                }));
+                document.getElementById('modal-answered').textContent = ans;
+                document.getElementById('modal-unanswered').textContent = total - ans;
+                document.getElementById('modal-flagged').textContent = flg;
+                document.getElementById('submit-modal').classList.remove('hidden');
+            },
+            closeSubmitModal() { document.getElementById('submit-modal').classList.add('hidden'); },
+            submitExam() {
+                this.closeSubmitModal();
+                clearInterval(this.timerInterval);
+                this.isExamActive = false;
+                document.getElementById('screen-exam').classList.add('hidden');
+                document.getElementById('global-header').classList.remove('hidden');
+                document.getElementById('screen-results').classList.remove('hidden');
+
+                let totalQ = 0, totalCor = 0;
+                const subjScores = {};
+                const bd = document.getElementById('subject-breakdown');
+                bd.innerHTML = '';
+                this.selectedSubjects.forEach(id => {
+                    const qs = this.examPool[id] || [];
+                    let cor = 0;
+                    qs.forEach(q => { totalQ++; if (this.userAnswers[q.id] === q.answer) { cor++; totalCor++; } });
+                    const pct = qs.length ? Math.round((cor / qs.length) * 100) : 0;
+                    subjScores[id] = pct;
+                    bd.innerHTML += `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50"><div class="flex justify-between font-bold text-sm mb-1.5"><span>${SUBJECT_META[id].name}</span><span>${pct}%</span></div><div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'}" style="width:${pct}%"></div></div><div class="text-[11px] text-slate-500 mt-1">${cor} of ${qs.length} correct</div></div>`;
+                });
+
+                const acc = totalQ ? Math.round((totalCor / totalQ) * 100) : 0;
+                const utme = totalQ ? Math.round((totalCor / totalQ) * 400) : 0;
+                const spent = Math.max(0, this.totalSeconds - this.remainingSeconds);
+
+                this.history.unshift({
+                    date: new Date().toLocaleDateString(),
+                    utme, accuracy: acc, totalQ, correct: totalCor,
+                    subjects: this.selectedSubjects.map(id => SUBJECT_META[id].name),
+                    subjScores
+                });
+                localStorage.setItem(this.LS_HISTORY, JSON.stringify(this.history.slice(0, 30)));
+
+                document.getElementById('result-utme-score').textContent = utme;
+                document.getElementById('result-raw-score').textContent = `${totalCor} / ${totalQ}`;
+                document.getElementById('result-accuracy').textContent = `${acc}%`;
+                document.getElementById('result-time-taken').textContent = `${Math.floor(spent/60)}m ${spent%60}s`;
+                document.getElementById('result-message').textContent = utme >= 280 ? 'Outstanding! You are on track for a top admission score.' : utme >= 200 ? 'Good progress! Review your missed questions below.' : 'Keep drilling your weak syllabus topics!';
+                this.filterReview('all');
+            },
+            filterReview(filter) {
+                document.querySelectorAll('.filter-btn').forEach(b => b.className = b.dataset.filter === filter ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 text-white' : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600');
+                const list = document.getElementById('review-list');
+                list.innerHTML = '';
+                const labels = ['A', 'B', 'C', 'D'];
+                this.selectedSubjects.forEach(id => {
+                    (this.examPool[id] || []).forEach((q, idx) => {
+                        const ua = this.userAnswers[q.id];
+                        const ok = ua === q.answer;
+                        const fl = !!this.flaggedQuestions[q.id];
+                        if (filter === 'correct' && !ok) return;
+                        if (filter === 'incorrect' && ok) return;
+                        if (filter === 'flagged' && !fl) return;
+                        list.innerHTML += `<div class="p-4 rounded-xl border ${ok ? 'border-emerald-200 bg-emerald-50/30' : 'border-red-200 bg-red-50/30'}"><div class="flex justify-between text-xs font-bold mb-2"><span>${SUBJECT_META[id].name} Q${idx+1} • ${q.topic}</span><span class="${ok ? 'text-emerald-700' : 'text-red-700'}">${ok ? 'Correct' : 'Incorrect'}</span></div><p class="text-sm font-medium mb-2">${q.question}</p><div class="text-xs mb-2"><strong>Your answer:</strong> ${ua !== undefined ? labels[ua]+'. '+q.options[ua] : 'Skipped'} | <strong class="text-emerald-700">Correct:</strong> ${labels[q.answer]}. ${q.options[q.answer]}</div><div class="text-xs bg-white p-2.5 rounded-lg border border-slate-200"><strong>Explanation:</strong> ${q.explanation}</div></div>`;
+                    });
+                });
+            },
+            exitToPortal(tab = 'arena') {
+                clearInterval(this.timerInterval);
+                this.isExamActive = false;
+                document.getElementById('screen-exam').classList.add('hidden');
+                document.getElementById('screen-results').classList.add('hidden');
+                document.getElementById('global-header').classList.remove('hidden');
+                document.getElementById('portal-main').classList.remove('hidden');
+                document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+                this.switchTab(tab);
+            },
+
+            /* --- Past Questions Archive --- */
+            handleArchiveYearChange() {
+                const y = document.getElementById('archive-year').value;
+                if (y !== 'all' && !this.isYearAccessible(Number(y))) {
+                    document.getElementById('archive-year').value = 'all';
+                    this.openActivationModal();
+                    return;
+                }
+                this.renderArchive();
+            },
+            renderArchive() {
+                const subjFilter = document.getElementById('archive-subject').value;
+                const yearFilter = document.getElementById('archive-year').value;
+                const qSearch = (document.getElementById('archive-search').value || '').toLowerCase();
+                const list = document.getElementById('archive-list');
+                list.innerHTML = '';
+                const subjects = subjFilter === 'all' ? Object.keys(SUBJECT_META) : [subjFilter];
+                let count = 0;
+                const labels = ['A', 'B', 'C', 'D'];
+
+                subjects.forEach(sid => {
+                    this.getSubjectQuestions(sid).forEach(q => {
+                        if (!this.isYearAccessible(q.year)) return;
+                        if (yearFilter !== 'all' && String(q.year) !== yearFilter) return;
+                        if (qSearch && !`${q.topic} ${q.question}`.toLowerCase().includes(qSearch)) return;
+                        count++;
+                        list.innerHTML += `<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm"><div class="flex flex-wrap items-center gap-2 mb-2 text-xs font-bold"><span class="px-2 py-0.5 rounded bg-navy-900 text-white">${SUBJECT_META[sid].name}</span><span class="px-2 py-0.5 rounded bg-gold-500/15 text-gold-600">${q.year}</span><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${q.topic}</span></div><p class="text-sm sm:text-base font-medium text-slate-900 mb-3">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">${q.options.map((o, i) => `<div class="p-2 rounded-lg border ${i === q.answer ? 'border-emerald-300 bg-emerald-50 font-bold text-emerald-900' : 'border-slate-200 bg-slate-50'}">${labels[i]}. ${o}</div>`).join('')}</div><div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200"><strong class="text-navy-900">Solution:</strong> ${q.explanation}</div></div>`;
+                    });
+                });
+                if (!count) list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500">No matching questions found. Click <strong>"Generate AI Questions"</strong> to add fresh questions for this topic/year!</div>`;
+            },
+
+            /* --- Interactive Syllabus Tracker --- */
+            renderSyllabus() {
+                const pills = document.getElementById('syllabus-subject-pills');
+                pills.innerHTML = '';
+                Object.values(SUBJECT_META).forEach(s => {
+                    const active = s.id === this.activeSyllabusSubject;
+                    const b = document.createElement('button');
+                    b.onclick = () => { this.activeSyllabusSubject = s.id; this.renderSyllabus(); };
+                    b.className = `px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-navy-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}`;
+                    b.innerHTML = `<i class="fa-solid ${s.icon} mr-1.5"></i>${s.name}`;
+                    pills.appendChild(b);
+                });
+
+                document.getElementById('english-structure-card').classList.toggle('hidden', this.activeSyllabusSubject !== 'english');
+
+                const grid = document.getElementById('syllabus-topics-grid');
+                grid.innerHTML = '';
+                (SYLLABUS_DATA[this.activeSyllabusSubject] || []).forEach((title, idx) => {
+                    const tid = `${this.activeSyllabusSubject}_${idx}`;
+                    const done = !!this.syllabusDone[tid];
+                    grid.innerHTML += `
+                        <div class="bg-white rounded-2xl border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-bold text-sm text-navy-900">${idx + 1}. ${title}</span>
+                                <button onclick="app.toggleSyllabusTopic('${tid}')" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 border border-slate-300'}">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </div>
+                            <button onclick="app.practiceTopic('${this.activeSyllabusSubject}', '${title.replace(/'/g, '')}')" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 text-xs font-bold transition">
+                                <i class="fa-solid fa-play mr-1"></i> Practice Topic
+                            </button>
+                        </div>`;
+                });
+
+                let allT = 0, doneT = 0;
+                Object.keys(SYLLABUS_DATA).forEach(sid => SYLLABUS_DATA[sid].forEach((_, i) => { allT++; if (this.syllabusDone[`${sid}_${i}`]) doneT++; }));
+                const pct = allT ? Math.round((doneT / allT) * 100) : 0;
+                document.getElementById('syllabus-progress-text').textContent = `${pct}%`;
+                document.getElementById('syllabus-progress-bar').style.width = `${pct}%`;
+            },
+            toggleSyllabusTopic(tid) {
+                this.syllabusDone[tid] = !this.syllabusDone[tid];
+                localStorage.setItem(this.LS_SYLLABUS, JSON.stringify(this.syllabusDone));
+                this.renderSyllabus();
+            },
+            practiceTopic(subjId, topicTitle) {
+                const matched = this.getSubjectQuestions(subjId).filter(q => q.topic.toLowerCase().includes(topicTitle.toLowerCase().split(' ')[0]));
+                this.mode = 'practice';
+                this.startExam({ [subjId]: matched.length ? matched : this.getSubjectQuestions(subjId) });
+            },
+
+            /* --- Analytics & History --- */
+            renderAnalytics() {
+                const h = this.history;
+                document.getElementById('stat-tests-taken').textContent = h.length;
+                document.getElementById('stat-avg-score').innerHTML = `${h.length ? Math.round(h.reduce((s, x) => s + x.utme, 0) / h.length) : 0}<span class="text-sm text-slate-400">/400</span>`;
+                document.getElementById('stat-best-score').innerHTML = `${h.length ? Math.max(...h.map(x => x.utme)) : 0}<span class="text-sm text-slate-400">/400</span>`;
+                document.getElementById('stat-total-solved').textContent = h.reduce((s, x) => s + x.totalQ, 0);
+
+                const bars = document.getElementById('analytics-subject-bars');
+                bars.innerHTML = '';
+                Object.values(SUBJECT_META).forEach(s => {
+                    const scores = h.filter(x => x.subjScores && x.subjScores[s.id] !== undefined).map(x => x.subjScores[s.id]);
+                    if (!scores.length) return;
+                    const sAvg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                    bars.innerHTML += `<div><div class="flex justify-between text-xs font-bold mb-1"><span>${s.name}</span><span>${sAvg}% (${scores.length} tests)</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${sAvg >= 70 ? 'bg-emerald-500' : sAvg >= 50 ? 'bg-gold-500' : 'bg-navy-900'}" style="width:${sAvg}%"></div></div></div>`;
+                });
+                if (!bars.innerHTML) bars.innerHTML = `<div class="text-xs text-slate-500">Complete your first CBT test to see subject mastery bars here.</div>`;
+
+                const hl = document.getElementById('analytics-history-list');
+                hl.innerHTML = h.length ? h.map(x => `<div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"><div><div class="font-bold text-navy-900">${x.subjects.join(', ')}</div><div class="text-[11px] text-slate-500">${x.date} • ${x.correct}/${x.totalQ} correct</div></div><div class="text-right"><div class="font-extrabold text-emerald-600 text-base">${x.utme}/400</div><div class="text-[11px] text-slate-500">${x.accuracy}%</div></div></div>`).join('') : `<div class="text-sm text-slate-500 text-center py-6">No exams completed yet.</div>`;
+            },
+            clearHistory() { this.history = []; localStorage.setItem(this.LS_HISTORY, '[]'); this.renderAnalytics(); },
+
+            /* --- Custom Questions --- */
+            saveCustomQuestion(e) {
+                e.preventDefault();
+                const sid = document.getElementById('cq-subject').value;
+                const qObj = {
+                    id: 'cust_' + Date.now(),
+                    year: parseInt(document.getElementById('cq-year').value, 10) || 2026,
+                    topic: document.getElementById('cq-topic').value.trim(),
+                    question: document.getElementById('cq-question').value.trim(),
+                    options: [0,1,2,3].map(i => document.getElementById(`cq-opt-${i}`).value.trim()),
+                    answer: parseInt(document.getElementById('cq-answer').value, 10),
+                    explanation: document.getElementById('cq-explanation').value.trim()
+                };
+                if (!this.customQuestions[sid]) this.customQuestions[sid] = [];
+                this.customQuestions[sid].unshift(qObj);
+                localStorage.setItem(this.LS_CUSTOM, JSON.stringify(this.customQuestions));
+                e.target.reset();
+                document.getElementById('cq-year').value = 2026;
+                document.getElementById('cq-saved-msg').classList.remove('hidden');
+                setTimeout(() => document.getElementById('cq-saved-msg').classList.add('hidden'), 2500);
+                this.renderSubjectGrid(); this.updateSummary(); this.renderCustomQuestionsList();
+            },
+            renderCustomQuestionsList() {
+                const list = document.getElementById('custom-questions-list');
+                list.innerHTML = '';
+                let count = 0;
+                Object.keys(this.customQuestions).forEach(sid => {
+                    this.customQuestions[sid].forEach(q => {
+                        count++;
+                        list.innerHTML += `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3 text-xs"><div><span class="font-bold text-navy-900">${SUBJECT_META[sid]?.name || sid} (${q.year}) • ${q.topic}</span><p class="text-slate-700 mt-0.5">${q.question}</p></div><button onclick="app.deleteCustomQuestion('${sid}', '${q.id}')" class="text-red-500 hover:text-red-700 shrink-0"><i class="fa-solid fa-trash"></i></button></div>`;
+                    });
+                });
+                document.getElementById('custom-q-count').textContent = count;
+                if (!count) list.innerHTML = `<div class="text-xs text-slate-500 py-2">No custom or AI-generated questions saved yet.</div>`;
+            },
+            deleteCustomQuestion(sid, qid) {
+                this.customQuestions[sid] = (this.customQuestions[sid] || []).filter(q => q.id !== qid);
+                localStorage.setItem(this.LS_CUSTOM, JSON.stringify(this.customQuestions));
+                this.renderCustomQuestionsList(); this.renderSubjectGrid(); this.updateSummary();
+            },
+
+            /* --- Unlimited AI Question Generator (Gemini API) --- */
+            openAIModal() { document.getElementById('ai-modal').classList.remove('hidden'); },
+            closeAIModal() { document.getElementById('ai-modal').classList.add('hidden'); },
+            openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); },
+            closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); },
+            toggleCalculator() { document.getElementById('calculator-modal').classList.toggle('hidden'); },
+
+            async generateAIQuestions() {
+                const sid = document.getElementById('ai-subject').value;
+                const year = parseInt(document.getElementById('ai-year').value, 10);
+                const topic = document.getElementById('ai-topic').value.trim() || (SYLLABUS_DATA[sid]?.slice(0, 4).join(', ') || 'Official JAMB Syllabus');
+                const count = parseInt(document.getElementById('ai-count').value, 10);
+                const btn = document.getElementById('ai-generate-btn');
+                const status = document.getElementById('ai-status');
+
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating ${count} Questions...`;
+                status.className = 'p-3 rounded-xl text-xs font-medium bg-sky-50 border border-sky-200 text-sky-800';
+                status.textContent = `Generating ${count} ${year}-style ${SUBJECT_META[sid].name} questions...`;
+
+                const prompt = `Generate exactly ${count} authentic JAMB/UTME multiple-choice questions for ${SUBJECT_META[sid].name} in the style of the ${year} exam, covering "${topic}". Provide 4 options (A-D), the 0-based index of the correct answer (0-3), and a concise step-by-step explanation.`;
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            topic: { type: "STRING" },
+                                            question: { type: "STRING" },
+                                            options: { type: "ARRAY", items: { type: "STRING" } },
+                                            answer: { type: "INTEGER" },
+                                            explanation: { type: "STRING" }
+                                        },
+                                        required: ["topic", "question", "options", "answer", "explanation"]
+                                    }
+                                }
+                            }
+                        })
+                    });
+                    const data = await res.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('Empty response');
+                    const generated = JSON.parse(rawText);
+
+                    if (!this.customQuestions[sid]) this.customQuestions[sid] = [];
+                    generated.forEach((g, idx) => {
+                        this.customQuestions[sid].unshift({
+                            id: `ai_${Date.now()}_${idx}`,
+                            year, topic: g.topic || topic, question: g.question,
+                            options: (g.options || []).slice(0, 4),
+                            answer: Math.min(3, Math.max(0, Number(g.answer) || 0)),
+                            explanation: g.explanation
+                        });
+                    });
+                    localStorage.setItem(this.LS_CUSTOM, JSON.stringify(this.customQuestions));
+                    this.renderSubjectGrid(); this.updateSummary(); this.renderArchive(); this.renderCustomQuestionsList();
+
+                    status.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+                    status.textContent = `Success! Added ${generated.length} new questions to ${SUBJECT_META[sid].name} (${year}).`;
+                } catch {
+                    status.className = 'p-3 rounded-xl text-xs font-bold bg-red-50 border border-red-200 text-red-700';
+                    status.textContent = 'Could not generate questions right now. Check your internet connection and try again.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Generate & Save Questions`;
+                }
+            },
+
+            bindKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.isExamActive || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+                    const k = e.key.toLowerCase();
+                    if (['a','b','c','d'].includes(k)) {
+                        const q = this.examPool[this.activeSubjectId][this.currentQuestionIndex];
+                        this.userAnswers[q.id] = ['a','b','c','d'].indexOf(k);
+                        this.renderSubjectTabs(); this.renderQuestion();
+                    } else if (k === 'arrowright') this.nextQuestion();
+                    else if (k === 'arrowleft') this.prevQuestion();
+                    else if (k === 'f') this.toggleFlag();
+                    else if (k === 's') this.openSubmitModal();
+                });
+            }
+        };
+
+        /* ----------------------------------------------------------
+         * 4. DRAGGABLE SCIENTIFIC CALCULATOR
+         * ---------------------------------------------------------- */
+        const calc = {
+            expr: '',
+            update() { document.getElementById('calc-expression').textContent = this.expr; },
+            append(v) { this.expr += v; this.update(); document.getElementById('calc-display').textContent = this.expr || '0'; },
+            func(fn) { this.expr += fn; this.update(); document.getElementById('calc-display').textContent = this.expr; },
+            backspace() { this.expr = this.expr.slice(0, -1); this.update(); document.getElementById('calc-display').textContent = this.expr || '0'; },
+            clear() { this.expr = ''; this.update(); document.getElementById('calc-display').textContent = '0'; },
+            evaluate() {
+                try {
+                    if (!this.expr) return;
+                    const s = this.expr.replace(/pi/g, 'Math.PI').replace(/sin\(/g, 'Math.sin((Math.PI/180)*').replace(/cos\(/g, 'Math.cos((Math.PI/180)*').replace(/tan\(/g, 'Math.tan((Math.PI/180)*').replace(/sqrt\(/g, 'Math.sqrt(').replace(/log\(/g, 'Math.log10(').replace(/\^/g, '**');
+                    const r = Function('"use strict";return (' + s + ')')();
+                    const fmt = Number.isFinite(r) ? parseFloat(r.toFixed(6)) : 'Error';
+                    document.getElementById('calc-expression').textContent = this.expr + ' =';
+                    document.getElementById('calc-display').textContent = fmt;
+                    this.expr = fmt === 'Error' ? '' : String(fmt);
+                } catch { document.getElementById('calc-display').textContent = 'Error'; this.expr = ''; }
+            },
+            initDrag() {
+                const modal = document.getElementById('calculator-modal'), header = document.getElementById('calc-header');
+                let dragging = false, sx, sy, ix, iy;
+                const down = (e) => {
+                    dragging = true;
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    const rect = modal.getBoundingClientRect();
+                    sx = cx; sy = cy; ix = rect.left; iy = rect.top;
+                    modal.style.right = 'auto'; modal.style.bottom = 'auto';
+                    modal.style.left = ix + 'px'; modal.style.top = iy + 'px';
+                };
+                const move = (e) => {
+                    if (!dragging) return;
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    modal.style.left = Math.max(8, Math.min(window.innerWidth - modal.offsetWidth - 8, ix + (cx - sx))) + 'px';
+                    modal.style.top = Math.max(8, Math.min(window.innerHeight - modal.offsetHeight - 8, iy + (cy - sy))) + 'px';
+                };
+                const up = () => dragging = false;
+                header.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+                header.addEventListener('touchstart', down, { passive: true }); window.addEventListener('touchmove', move, { passive: true }); window.addEventListener('touchend', up);
+            }
+        };
+
+        /* Supabase-backed entitlement integration.
+         * The browser no longer generates or accepts unlock keys locally.
+         */
+        window.apexSecure = {
+            client: window.supabase?.createClient(
+                window.SUPABASE_CONFIG.url,
+                window.SUPABASE_CONFIG.publishableKey
+            ),
+
+            async refreshEntitlement() {
+                if (!this.client) return;
+                const { data: sessionData } = await this.client.auth.getSession();
+                if (!sessionData?.session) {
+                    app.isUnlocked = false;
+                    return;
+                }
+                const { data, error } = await this.client.rpc('my_entitlement', {
+                    p_device_id: app.deviceId
+                });
+                if (!error) app.isUnlocked = !!data;
+            },
+
+            async ensureSignedIn() {
+                const { data } = await this.client.auth.getSession();
+                if (data?.session) return data.session;
+
+                const email = window.prompt('Sign in with your email:');
+                if (!email) return null;
+                const password = window.prompt('Enter your account password (use a unique password):');
+                if (!password) return null;
+
+                let result = await this.client.auth.signInWithPassword({ email, password });
+                if (result.error) {
+                    const create = window.confirm(
+                        'No matching password was accepted. Create a new account with this email?'
+                    );
+                    if (!create) return null;
+                    result = await this.client.auth.signUp({ email, password });
+                }
+                if (result.error) {
+                    alert(result.error.message);
+                    return null;
+                }
+                return result.data.session;
+            },
+
+            async requestActivation() {
+                if (!this.client) {
+                    alert('Supabase is not configured.');
+                    return;
+                }
+                const session = await this.ensureSignedIn();
+                if (!session) return;
+                const { data, error } = await this.client.rpc('request_activation', {
+                    p_device_id: app.deviceId
+                });
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+                alert(`Activation request submitted (request ${data}). An administrator will approve it after payment verification.`);
+            }
+        };
+
+        const originalInit = app.init.bind(app);
+        app.init = async function () {
+            await apexSecure.refreshEntitlement();
+            await originalInit();
+            apexSecure.refreshEntitlement();
+        };
+
+        app.attemptUnlock = function () {
+            apexSecure.requestActivation();
+        };
+
+        app.quickUnlockThisDevice = function () {
+            alert('Quick unlock is disabled. Payment must be verified and activation approved by an administrator.');
+        };
+
+        app.generateKeyForStudent = function () {
+            alert('Activation approval is handled by the Supabase administrator function, not in this browser.');
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>

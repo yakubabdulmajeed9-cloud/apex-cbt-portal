@@ -2229,6 +2229,83 @@
   setTimeout(apexUpdateAuthUI, 800);
 </script>
 
+<!-- Admin Approvals Panel -->
+<div id="apex-admin-wrap" style="display:none;position:fixed;bottom:124px;right:12px;z-index:9999;font-family:system-ui,sans-serif;">
+  <button onclick="apexToggleAdminPanel()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;">
+    Approvals
+  </button>
+
+  <div id="apex-admin-panel" style="display:none;margin-top:8px;width:270px;max-height:300px;overflow-y:auto;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:12px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13px;">Pending Requests</strong>
+      <button onclick="apexLoadPending()" style="background:none;border:none;color:#38bdf8;font-size:12px;cursor:pointer;">Refresh</button>
+    </div>
+    <div id="apex-pending-list" style="font-size:12px;color:#cbd5e1;">Loading...</div>
+  </div>
+</div>
+
+<script>
+  async function apexCheckAdminUI() {
+    const c = window.apexSecure?.client || window.supabaseClient;
+    if (!c) return;
+    const { data: { session } } = await c.auth.getSession();
+    const wrap = document.getElementById('apex-admin-wrap');
+    if (!session?.user) { wrap.style.display = 'none'; return; }
+
+    const { data: profile } = await c
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', session.user.id)
+      .single();
+
+    wrap.style.display = profile?.is_admin ? 'block' : 'none';
+  }
+
+  function apexToggleAdminPanel() {
+    const p = document.getElementById('apex-admin-panel');
+    const opening = p.style.display === 'none';
+    p.style.display = opening ? 'block' : 'none';
+    if (opening) apexLoadPending();
+  }
+
+  async function apexLoadPending() {
+    const c = window.apexSecure?.client || window.supabaseClient;
+    const list = document.getElementById('apex-pending-list');
+    list.textContent = 'Loading...';
+
+    const { data, error } = await c
+      .from('activation_requests')
+      .select('id, device_id, status, created_at')
+      .neq('status', 'approved')
+      .order('created_at', { ascending: false });
+
+    if (error) { list.textContent = 'Error: ' + error.message; return; }
+    if (!data || !data.length) { list.textContent = 'No pending requests.'; return; }
+
+    list.innerHTML = data.map(r => `
+      <div style="border-top:1px solid #334155;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="word-break:break-all;">
+          <div style="font-weight:600;color:#fff;">${r.device_id || 'Unknown device'}</div>
+          <div style="font-size:11px;color:#94a3b8;">${r.status || 'pending'}</div>
+        </div>
+        <button onclick="apexApproveRequest('${r.id}')" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+          Approve
+        </button>
+      </div>
+    `).join('');
+  }
+
+  async function apexApproveRequest(id) {
+    const c = window.apexSecure?.client || window.supabaseClient;
+    const { error } = await c.rpc('admin_approve_request', { req_id: id });
+    if (error) { alert('Approve failed: ' + error.message); return; }
+    alert('Approved!');
+    apexLoadPending();
+    if (window.apexSecure?.refreshEntitlement) window.apexSecure.refreshEntitlement();
+  }
+
+  setTimeout(apexCheckAdminUI, 1200);
+</script>
 
 </body>
 </html>

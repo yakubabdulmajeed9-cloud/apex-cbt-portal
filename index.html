@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Apex Scholars Academy — Multi-Department JAMB CBT Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="./config.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        emerald: { 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+        .timer-pulse { animation: pulse-red 1s infinite; }
+        .calc-btn-sci { padding: 0.45rem 0; border-radius: 0.5rem; background: #1e293b; color: #cbd5e1; font-size: 0.72rem; font-weight: 600; }
+        .calc-btn-sci:hover { background: #334155; }
+        .calc-btn-num { padding: 0.65rem 0; border-radius: 0.5rem; background: #0f172a; color: #fff; font-weight: 700; font-size: 0.95rem; }
+        .calc-btn-num:hover { background: #1e293b; }
+        .calc-btn-op { padding: 0.65rem 0; border-radius: 0.5rem; background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: 700; font-size: 1rem; }
+        .calc-btn-op:hover { background: rgba(245,158,11,0.3); }
+        #calculator-modal { touch-action: none; }
+        .pb-safe { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- ============================================================
+         GLOBAL HEADER
+    ============================================================= -->
+    <header id="global-header" class="bg-navy-900 text-white shadow-lg border-b border-navy-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.switchTab('arena')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-md border border-emerald-400/30 shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-lg leading-tight tracking-tight">Apex Scholars Academy</h1>
+                    <p class="text-[10px] sm:text-xs text-gold-400 font-semibold tracking-wide uppercase">UTME CBT Portal • 1998–2026</p>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center space-x-2">
+                <button id="header-unlock-btn" onclick="app.openActivationModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition shadow">
+                    <i class="fa-solid fa-lock"></i>
+                    <span class="hidden sm:inline">Unlock (₦1,000)</span>
+                </button>
+                <button onclick="app.openInstallModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="hidden md:inline">Install App</span>
+                </button>
+                <button onclick="app.toggleCalculator()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition" title="Scientific Calculator">
+                    <i class="fa-solid fa-calculator text-gold-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:block bg-navy-950/60 border-t border-navy-800">
+            <div class="max-w-7xl mx-auto px-6 flex items-center gap-1">
+                <button onclick="app.switchTab('arena')" data-nav="arena" class="nav-tab px-4 py-3 text-sm font-bold border-b-2 border-emerald-500 text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-laptop-code text-emerald-400"></i> CBT Arena
+                </button>
+                <button onclick="app.switchTab('archive')" data-nav="archive" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-clock-rotate-left text-gold-400"></i> Past Questions (1998–2026)
+                </button>
+                <button onclick="app.switchTab('syllabus')" data-nav="syllabus" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-sky-400"></i> JAMB Syllabus
+                </button>
+                <button onclick="app.switchTab('analytics')" data-nav="analytics" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-chart-line text-emerald-400"></i> Analytics & History
+                </button>
+                <button onclick="app.switchTab('tutor')" data-nav="tutor" class="nav-tab px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 transition">
+                    <i class="fa-solid fa-shield-halved text-purple-400"></i> Tutor Admin
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ============================================================
+         MAIN PORTAL CONTAINER
+    ============================================================= -->
+    <main id="portal-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-safe md:pb-8">
+
+        <!-- TAB 1: CBT PRACTICE / EXAM ARENA -->
+        <section id="tab-arena" class="tab-panel animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 rounded-2xl p-5 sm:p-8 text-white shadow-xl mb-6 relative overflow-hidden border border-slate-800">
+                <div class="absolute right-0 top-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">
+                            <i class="fa-solid fa-check-double"></i> 3 Free Offline Years (2024–2026) • 180 Questions Format
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                            Master Your JAMB / UTME Exam
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                            Choose your department (<strong>Science, Arts, or Commercial</strong>). Every exam strictly follows the official JAMB structure: <strong>60 Use of English + 40 × 3 Departmental Subjects (180 Questions)</strong>.
+                        </p>
+                    </div>
+                    <button onclick="app.openAIModal()" class="shrink-0 px-5 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>AI Question Generator</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Department, Year & Subject Selection -->
+                <div class="lg:col-span-2 space-y-5">
+                    <!-- Step 1: Department -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2 mb-3">
+                            <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">1</span>
+                            Select Your Department
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2.5" id="department-selector">
+                            <button onclick="app.setDepartment('science')" data-dept="science" class="dept-btn p-3 rounded-xl border-2 border-navy-900 bg-navy-900 text-white text-xs sm:text-sm font-bold text-center transition">
+                                <i class="fa-solid fa-atom block text-lg mb-1 text-emerald-400"></i> Science
+                            </button>
+                            <button onclick="app.setDepartment('arts')" data-dept="arts" class="dept-btn p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold text-center hover:border-navy-900 transition">
+                                <i class="fa-solid fa-feather-pointed block text-lg mb-1 text-gold-500"></i> Arts
+                            </button>
+                            <button onclick="app.setDepartment('commercial')" data-dept="commercial" class="dept-btn p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-bold text-center hover:border-navy-900 transition">
+                                <i class="fa-solid fa-chart-pie block text-lg mb-1 text-sky-500"></i> Commercial
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Select Exam Year (1998–2026) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">2</span>
+                                Select Exam Year (1998–2026)
+                            </h3>
+                            <span id="arena-lock-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-lock mr-1"></i> 2024–2026 Free
+                            </span>
+                        </div>
+                        <div id="arena-year-grid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+                    </div>
+
+                    <!-- Step 3: Subject Combination -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm sm:text-base font-bold text-navy-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">3</span>
+                                Subject Combination (English + 3 Subjects)
+                            </h3>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">180Q Target</span>
+                        </div>
+                        <div id="subject-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Exam Config Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 h-fit sticky top-28">
+                    <h3 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2 mb-4">
+                        <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">4</span>
+                        Exam Configuration
+                    </h3>
+
+                    <!-- Mode -->
+                    <div class="mb-5">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Mode</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="app.setMode('exam')" id="mode-btn-exam" class="p-3 rounded-xl border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold text-left transition">
+                                <i class="fa-solid fa-stopwatch block text-base mb-1 text-gold-400"></i>
+                                Exam Mode
+                                <span class="block text-[10px] font-normal text-slate-300 mt-0.5">Timed • Score at end</span>
+                            </button>
+                            <button type="button" onclick="app.setMode('practice')" id="mode-btn-practice" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs font-bold text-left hover:border-emerald-500 transition">
+                                <i class="fa-solid fa-lightbulb block text-base mb-1 text-emerald-600"></i>
+                                Practice Mode
+                                <span class="block text-[10px] font-normal text-slate-500 mt-0.5">Instant solutions</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Time Limit -->
+                    <div class="mb-5">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Duration</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="app.setTimeLimit(30)" id="time-btn-30" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">30m</button>
+                            <button type="button" onclick="app.setTimeLimit(60)" id="time-btn-60" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">60m</button>
+                            <button type="button" onclick="app.setTimeLimit(90)" id="time-btn-90" class="time-btn py-2 rounded-lg border-2 border-slate-200 text-xs font-bold text-slate-700">90m</button>
+                            <button type="button" onclick="app.setTimeLimit(120)" id="time-btn-120" class="time-btn py-2 rounded-lg border-2 border-navy-900 bg-navy-900 text-white text-xs font-bold">120m</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 mb-5 border border-slate-200 text-xs space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-500">Department:</span><span id="summary-dept" class="font-bold text-navy-900 capitalize">Science</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Exam Year:</span><span id="summary-year" class="font-bold text-emerald-700">2026 (Free)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Selected Subjects:</span><span id="summary-subjects-count" class="font-bold text-navy-900">4 / 4</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">UTME Format:</span><span class="font-bold text-navy-900">60 Eng + 40×3 = 180Q</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Questions Loaded:</span><span id="summary-questions-count" class="font-bold text-navy-900">0</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Timer:</span><span id="summary-duration" class="font-bold text-navy-900">120 Minutes</span></div>
+                    </div>
+
+                    <div id="setup-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Please select at least one subject.
+                    </div>
+
+                    <button onclick="app.startExam()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <span>Start CBT Session</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PAST QUESTIONS ARCHIVE (1998–2026) -->
+        <section id="tab-archive" class="tab-panel hidden animate-fade-in space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-gold-500"></i> Past Questions Archive (1998–2026)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Years <strong>2024, 2025, and 2026</strong> are free offline. Unlock <strong>1998–2023</strong> for ₦1,000 with your device-locked activation key.
+                        </p>
+                    </div>
+                    <button onclick="app.openAIModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Questions
+                    </button>
+                </div>

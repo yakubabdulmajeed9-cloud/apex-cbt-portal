@@ -2154,60 +2154,81 @@
 
         window.onload = () => app.init();
     </script>
-<!-- Simple Supabase Login / Signup Box -->
-<div id="apex-auth-box" style="position:fixed;bottom:76px;right:12px;z-index:9999;background:#0f172a;color:#fff;padding:10px 12px;border-radius:12px;border:1px solid #334155;font-family:Inter,sans-serif;font-size:12px;width:230px;box-shadow:0 8px 24px rgba(0,0,0,.35);">
-  <div id="apex-auth-status" style="font-weight:600;margin-bottom:6px;">Account: Not signed in</div>
-  <div id="apex-auth-fields">
-    <input id="apex-email" type="email" placeholder="Email" style="width:100%;padding:6px;margin-bottom:6px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;box-sizing:border-box;">
-    <input id="apex-pass" type="password" placeholder="Password" style="width:100%;padding:6px;margin-bottom:6px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;box-sizing:border-box;">
-    <div style="display:flex;gap:6px;">
-      <button onclick="apexAuth('in')" style="flex:1;padding:6px;border:0;border-radius:6px;background:#10b981;color:#fff;font-weight:600;">Log in</button>
-      <button onclick="apexAuth('up')" style="flex:1;padding:6px;border:0;border-radius:6px;background:#f59e0b;color:#0f172a;font-weight:600;">Sign up</button>
+
+<!-- Compact Supabase Login / Signup Box -->
+<div id="apex-auth-wrap" style="position:fixed;bottom:76px;right:12px;z-index:9999;font-family:system-ui,sans-serif;">
+  <button id="apex-auth-toggle" onclick="apexToggleAuthBox()" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;">
+    Account
+  </button>
+
+  <div id="apex-auth-panel" style="display:none;margin-top:8px;width:240px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:12px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,0.35);">
+    <div id="apex-auth-status" style="font-size:12px;margin-bottom:8px;color:#e2e8f0;word-break:break-word;">Account: Not signed in</div>
+    <div id="apex-auth-form">
+      <input id="apex-email" type="email" placeholder="Email" style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:8px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+      <input id="apex-password" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;" />
+      <div style="display:flex;gap:6px;">
+        <button onclick="apexAuthAction('in')" style="flex:1;padding:8px;border:none;border-radius:8px;background:#10b981;color:#fff;font-weight:600;font-size:13px;cursor:pointer;">Log in</button>
+        <button onclick="apexAuthAction('up')" style="flex:1;padding:8px;border:none;border-radius:8px;background:#f59e0b;color:#0f172a;font-weight:600;font-size:13px;cursor:pointer;">Sign up</button>
+      </div>
     </div>
+    <button id="apex-logout-btn" onclick="apexAuthAction('out')" style="display:none;width:100%;padding:8px;border:none;border-radius:8px;background:#475569;color:#fff;font-weight:600;font-size:13px;cursor:pointer;">Log out</button>
   </div>
-  <button id="apex-logout-btn" onclick="apexAuth('out')" style="display:none;width:100%;padding:6px;margin-top:6px;border:0;border-radius:6px;background:#475569;color:#fff;">Log out</button>
 </div>
 
 <script>
+  function apexToggleAuthBox() {
+    const p = document.getElementById('apex-auth-panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  }
+
   async function apexUpdateAuthUI() {
-    const c = window.apexSecure?.client;
+    const c = window.apexSecure?.client || window.supabaseClient;
     if (!c) return;
-    const { data: { user } } = await c.auth.getUser();
+    const { data: { session } } = await c.auth.getSession();
+    const toggle = document.getElementById('apex-auth-toggle');
     const status = document.getElementById('apex-auth-status');
-    const fields = document.getElementById('apex-auth-fields');
-    const outBtn = document.getElementById('apex-logout-btn');
-    if (user) {
-      status.textContent = 'Signed in: ' + user.email;
-      fields.style.display = 'none';
-      outBtn.style.display = 'block';
+    const form = document.getElementById('apex-auth-form');
+    const logoutBtn = document.getElementById('apex-logout-btn');
+    const panel = document.getElementById('apex-auth-panel');
+
+    if (session?.user) {
+      toggle.textContent = 'Signed in';
+      toggle.style.background = '#10b981';
+      status.textContent = 'Signed in: ' + session.user.email;
+      form.style.display = 'none';
+      logoutBtn.style.display = 'block';
+      panel.style.display = 'none'; // stay tucked away after login
     } else {
+      toggle.textContent = 'Account';
+      toggle.style.background = '#0f172a';
       status.textContent = 'Account: Not signed in';
-      fields.style.display = 'block';
-      outBtn.style.display = 'none';
+      form.style.display = 'block';
+      logoutBtn.style.display = 'none';
     }
   }
 
-  async function apexAuth(mode) {
-    const c = window.apexSecure?.client;
+  async function apexAuthAction(mode) {
+    const c = window.apexSecure?.client || window.supabaseClient;
     if (!c) { alert('Supabase client not ready yet.'); return; }
-    const email = document.getElementById('apex-email').value.trim();
-    const password = document.getElementById('apex-pass').value;
     if (mode === 'out') {
       await c.auth.signOut();
       return apexUpdateAuthUI();
     }
+    const email = document.getElementById('apex-email').value.trim();
+    const password = document.getElementById('apex-password').value;
     if (!email || !password) { alert('Enter email and password.'); return; }
     const res = mode === 'up'
       ? await c.auth.signUp({ email, password })
       : await c.auth.signInWithPassword({ email, password });
     if (res.error) { alert(res.error.message); return; }
     if (mode === 'up') alert('Account created! If email confirmation is on, check your inbox.');
-    apexUpdateAuthUI();
+    await apexUpdateAuthUI();
     if (window.apexSecure?.refreshEntitlement) window.apexSecure.refreshEntitlement();
   }
 
   setTimeout(apexUpdateAuthUI, 800);
 </script>
+
 
 </body>
 </html>

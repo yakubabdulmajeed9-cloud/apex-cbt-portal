@@ -1951,7 +1951,7 @@
                 status.textContent = `Generating ${count} ${year}-style ${SUBJECT_META[sid].name} questions...`;
 
                 const prompt = `Generate exactly ${count} authentic JAMB/UTME multiple-choice questions for ${SUBJECT_META[sid].name} in the style of the ${year} exam, covering "${topic}". Provide 4 options (A-D), the 0-based index of the correct answer (0-3), and a concise step-by-step explanation.`;
-                const apiKey = "";
+                const apiKey = "AQ.Ab8RN6JHDgLkgGMxgjDb4sWAFA79V5fytYuiWYk3FIFqjaSBDA";
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
                 try {
